@@ -1,6 +1,4 @@
-# e2e v6
-# e2e v4
-# e2e v3
+# e2e v7 (free group via BazaarLink)
 name: e2e-relay
 on:
   push:
@@ -19,47 +17,56 @@ jobs:
           TS=$(date +%s)
           UNAME="e2e${TS}"
           PASS="Test12345"
-          echo "===== 1) 未带凭据访问 /api/rp?to=/models"
+          PY='import json,sys'
+          echo "===== 1) 未带凭据访问 /api/rp?to=/models 应为 401"
           curl -sS -m 30 -o /tmp/rp0.json -w "http=%{http_code}\n" "$BASE/api/rp?to=/models" || true
           cat /tmp/rp0.json; echo
-          echo "===== 2) 用户名+密码注册（无邮箱验证码）"
+          echo "===== 2) /api/models：应有免费分组与 4 个免费模型"
+          curl -sS -m 30 -o /tmp/models.json "$BASE/api/models"
+          python3 -c 'import json;d=json.load(open("/tmp/models.json"));gs=[g["id"] for g in d.get("groups",[])];ms=d.get("models",[]);print("groups=",gs);[print(m["id"],m["name"],m["group"],m["priceIn"],m["priceOut"]) for m in ms];assert "free" in gs,"missing free group";assert len(ms)==4,"expect 4 models";assert all(m["priceIn"]==0 and m["priceOut"]==0 and m["group"]=="free" for m in ms),"all models should be free";print("MODELS_OK")'
+          echo "===== 3) 用户名+密码注册"
           curl -sS -m 30 -c /tmp/cj.txt -X POST "$BASE/api/auth/register" -H 'content-type: application/json' -d "{\"username\":\"$UNAME\",\"password\":\"$PASS\"}" -o /tmp/reg.json -w "http=%{http_code}\n"
-          cat /tmp/reg.json; echo
-          echo "===== 3) 重复用户名应被拒绝"
-          curl -sS -m 30 -X POST "$BASE/api/auth/register" -H 'content-type: application/json' -d "{\"username\":\"$UNAME\",\"password\":\"$PASS\"}" | head -c 200; echo
-          echo "===== 4) 用用户名登录"
-          curl -sS -m 30 -c /tmp/cj.txt -X POST "$BASE/api/auth/login" -H 'content-type: application/json' -d "{\"identifier\":\"$UNAME\",\"password\":\"$PASS\"}" | head -c 400; echo
-          echo "===== 5) 获取默认令牌"
+          head -c 400 /tmp/reg.json; echo
+          echo "===== 4) 重复用户名应被拒绝"
+          curl -sS -m 30 -X POST "$BASE/api/auth/register" -H 'content-type: application/json' -d "{\"username\":\"$UNAME\",\"password\":\"$PASS\"}" -w "\nhttp=%{http_code}\n" | head -c 300; echo
+          echo "===== 5) 用户名登录"
+          curl -sS -m 30 -c /tmp/cj.txt -X POST "$BASE/api/auth/login" -H 'content-type: application/json' -d "{\"identifier\":\"$UNAME\",\"password\":\"$PASS\"}" | head -c 300; echo
+          echo "===== 6) 获取默认令牌"
           K=$(curl -sS -m 30 -b /tmp/cj.txt "$BASE/api/keys" | python3 -c 'import sys,json;print(json.load(sys.stdin)["keys"][0]["key"])' 2>/dev/null || true)
           echo "key prefix=${K:0:10}"
-          echo "===== 6) 免费调用 1-5 次（余额为 0 也应成功）"
-          for i in 1 2 3 4 5; do code=$(curl -sS -m 90 -o /tmp/fc$i.json -w "%{http_code}" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","messages":[{"role":"user","content":"只回复:好"}]}'); echo "free call $i -> http=$code"; done
-          echo "===== 7) 第 6 次应返回 402（免费次数用完且余额为 0）"
-          curl -sS -m 60 -o /tmp/c6.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","messages":[{"role":"user","content":"你好"}]}'
-          head -c 300 /tmp/c6.json; echo
-          echo "===== 8) /api/me 查看免费次数"
-          curl -sS -m 30 -b /tmp/cj.txt "$BASE/api/me" | head -c 500; echo
-          echo "===== 9) 每日签到 +0.2"
-          curl -sS -m 30 -b /tmp/cj.txt -X POST "$BASE/api/usage" -w "\nhttp=%{http_code}\n" | head -c 500; echo
-          echo "===== 10) 同日再次签到应被拒绝"
-          curl -sS -m 30 -b /tmp/cj.txt -X POST "$BASE/api/usage" -w "\nhttp=%{http_code}\n"; echo
-          echo "===== 11) 签到后再调用：成功并开始扣余额"
-          curl -sS -m 90 -o /tmp/c7.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","messages":[{"role":"user","content":"只回复:好"}]}'
-          head -c 120 /tmp/c7.json; echo
-          echo "===== 12) 用量记录（前 5 条应为免费）"
-          curl -sS -m 30 -b /tmp/cj.txt "$BASE/api/usage" | head -c 700; echo
-          echo "===== 13) 最终余额"
-          curl -sS -m 30 -b /tmp/cj.txt "$BASE/api/me"; echo
-          echo "===== 14) 微信收款码图片可访问"
+          echo "===== 7) 免费模型非流式调用（qwen，余额 0 也应成功）"
+          curl -sS -m 120 -o /tmp/c1.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"qwen/qwen3.7-flash:free","messages":[{"role":"user","content":"只回复:好"}]}'
+          python3 -c 'import json;d=json.load(open("/tmp/c1.json"));assert "error" not in d, str(d);c=d["choices"][0]["message"].get("content") or "";print("content=",c[:80].replace("\n"," "),"| model=",d.get("model"));assert len(c.strip())>0,"empty content";print("FREE_CALL_OK")'
+          echo "===== 8) /api/me：balance 0、freeUsed 0（免费模型不扣余额不占免费次数）"
+          curl -sS -m 30 -b /tmp/cj.txt "$BASE/api/me" -o /tmp/me.json
+          python3 -c 'import json;u=json.load(open("/tmp/me.json"))["user"];print({k:u.get(k) for k in ("balance","used","freeUsed","freeLeft")});assert u.get("balance")==0 and u.get("freeUsed")==0,"free model should not charge";print("ME_OK")'
+          echo "===== 9) 流式调用另一免费模型（deepseek）+ 思考链字段"
+          curl -sS -N -m 120 -o /tmp/s1.txt -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"deepseek/deepseek-flash-free:free","stream":true,"reasoning_effort":"high","messages":[{"role":"user","content":"用一句话解释为什么天空是蓝色的"}]}'
+          python3 -c 't=open("/tmp/s1.txt",encoding="utf-8",errors="ignore").read();print("len=",len(t),"data_chunks=",t.count("data:"),"done=",("[DONE]" in t),"reasoning=",("reasoning_content" in t));assert "data:" in t and "[DONE]" in t,"stream failed";print("STREAM_OK")'
+          echo "===== 10) 第三个免费模型（nemotron）非流式"
+          curl -sS -m 120 -o /tmp/c3.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"nvidia/nemotron-3.5-lightning-free:free","max_tokens":800,"messages":[{"role":"user","content":"1+1等于几？只回复数字"}]}'
+          python3 -c 'import json;d=json.load(open("/tmp/c3.json"));assert "error" not in d, str(d);c=d["choices"][0]["message"].get("content") or "";print("content=",c[:80].replace("\n"," "));assert len(c.strip())>0,"empty content";print("NEMOTRON_OK")'
+          echo "===== 11) 不存在的模型应返回 404 model_not_found"
+          curl -sS -m 30 -o /tmp/unk.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"nope","messages":[{"role":"user","content":"hi"}]}'
+          head -c 200 /tmp/unk.json; echo
+          echo "===== 12) 每日签到 +0.2（可用）"
+          curl -sS -m 30 -b /tmp/cj.txt -X POST "$BASE/api/usage" -w "\nhttp=%{http_code}\n" | head -c 300; echo
+          echo "===== 13) 同日再次签到应被拒绝"
+          curl -sS -m 30 -b /tmp/cj.txt -X POST "$BASE/api/usage" -w "\nhttp=%{http_code}\n" | head -c 300; echo
+          echo "===== 14) 用量记录：应全部为免费（cost 0）"
+          curl -sS -m 30 -b /tmp/cj.txt "$BASE/api/usage" -o /tmp/usage.json
+          python3 -c 'import json;d=json.load(open("/tmp/usage.json"));items=d.get("items",[]);print("totalCalls=",d.get("totalCalls"));[print(i.get("model"),"cost=",i.get("cost"),"free=",i.get("free"),"tok=",i.get("promptTokens"),i.get("completionTokens")) for i in items[:6]];assert len(items)>=3 and all(i.get("cost")==0 and i.get("free") for i in items),"usage should be free";print("USAGE_OK")'
+          echo "===== 15) 微信收款码图片可访问"
           curl -sS -m 30 -o /dev/null -w "http=%{http_code} type=%{content_type} bytes=%{size_download}\n" "$BASE/wechat-pay.webp"
-          echo "===== 15) 首页包含新文案"
-          curl -sS -m 30 "$BASE/" | grep -o "每日签到" | head -1
-          echo "===== 16) 深度思考 high：应返回 reasoning_content"
-          curl -sS -m 120 -o /tmp/think.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","reasoning_effort":"high","messages":[{"role":"user","content":"用一句话解释为什么天空是蓝色的"}]}'
-          jq -r '"reasoning_len=" + ((.choices[0].message.reasoning_content // "") | length | tostring) + " | content=" + (((.choices[0].message.content // "")[0:80]) | gsub("\n"; " "))' /tmp/think.json 2>&1 || head -c 200 /tmp/think.json
-          echo "===== 17) 关闭思考 reasoning_effort=none：应无 reasoning_content"
-          curl -sS -m 120 -o /tmp/nothink.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","reasoning_effort":"none","messages":[{"role":"user","content":"只回复数字：3+5=?"}]}'
-          jq -r '"reasoning_len=" + ((.choices[0].message.reasoning_content // "") | length | tostring) + " | content=" + (((.choices[0].message.content // "")[0:80]) | gsub("\n"; " "))' /tmp/nothink.json 2>&1 || head -c 200 /tmp/nothink.json
-          echo "===== 18) 联网搜索 web_search=true：应 http200 且回答带引用"
-          curl -sS -m 150 -o /tmp/ws.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","web_search":true,"reasoning_effort":"low","messages":[{"role":"user","content":"北京是哪个国家的首都？简要回答并给出来源"}]}'
-          jq -r 'if .error then "ERROR: " + (.error | tostring) else ((.choices[0].message.content // "") as $c | "content_len=" + ($c | length | tostring) + " | has_citation=" + (($c | test("\\[[0-9]+\\]")) | tostring) + " | " + (($c[0:400]) | gsub("\n"; " "))) end' /tmp/ws.json 2>&1 || head -c 200 /tmp/ws.json
+          echo "===== 16) 首页包含免费分组 / BazaarLink 文案"
+          curl -sS -m 30 "$BASE/" -o /tmp/home.html
+          for kw in "免费分组" "BazaarLink" "每日签到" "qwen/qwen3.7-flash:free"; do grep -q "$kw" /tmp/home.html && echo "found: $kw" || { echo "MISSING: $kw"; exit 1; }; done
+          echo "===== 17) 联网搜索 web_search=true（最多重试 3 次）"
+          for i in 1 2 3; do
+            code=$(curl -sS -m 150 -o /tmp/ws.json -w "%{http_code}" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"qwen/qwen3.7-flash:free","web_search":true,"reasoning_effort":"low","messages":[{"role":"user","content":"北京是哪个国家的首都？简要回答并给出来源"}]}')
+            echo "web_search try $i -> http=$code"
+            if [ "$code" = "200" ]; then break; fi
+            sleep 3
+          done
+          python3 -c 'import json;d=json.load(open("/tmp/ws.json"));assert "error" not in d, str(d);c=d["choices"][0]["message"].get("content") or "";print("content_len=",len(c),"has_citation=",("[1]" in c),"|",c[:120].replace("\n"," "));assert len(c)>0,"empty web search answer";print("WEBSEARCH_OK")'
+          echo "===== ALL DONE ====="

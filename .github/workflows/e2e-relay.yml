@@ -111,3 +111,30 @@ jobs:
           curl -sS -m 30 "$BASE/" -o /tmp/home.html
           for kw in "特价分组" "云枢AI 分组" "云枢AI + BazaarLink 双通道" "每次立减 ¥0.01" "BazaarLink" "每日签到" "qwen/qwen3.7-flash:free" "1108112333" "官方 QQ 群"; do grep -q "$kw" /tmp/home.html && echo "found: $kw" || { echo "MISSING: $kw"; exit 1; }; done; if grep -q "授权反代" /tmp/home.html; then echo "FOUND forbidden wording"; exit 1; fi
           echo "===== ALL DONE ====="
+  checkin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkin once-only guard (sequential + concurrent)
+        run: |
+          set -uo pipefail
+          BASE=https://xm-relay.vercel.app
+          TS=$(date +%s)
+          PASS="Test12345"
+          reg() {
+            curl -sS -m 30 -c "/tmp/$1.cj" -X POST "$BASE/api/auth/register" -H 'content-type: application/json' -d "{\"username\":\"$1\",\"password\":\"$PASS\"}" -o "/tmp/$1.reg.json" -w "%{http_code}"
+          }
+          U1="ckseq${TS}"
+          c1=$(reg "$U1"); echo "register $U1 http=$c1"; [ "$c1" = "200" ] || { cat "/tmp/$U1.reg.json"; exit 1; }
+          code=$(curl -sS -m 30 -b "/tmp/$U1.cj" -X POST "$BASE/api/usage" -o /tmp/ck1.json -w "%{http_code}"); echo "first checkin http=$code"; [ "$code" = "200" ] || { cat /tmp/ck1.json; exit 1; }
+          code=$(curl -sS -m 30 -b "/tmp/$U1.cj" -X POST "$BASE/api/usage" -o /tmp/ck2.json -w "%{http_code}"); echo "second checkin http=$code"; [ "$code" = "400" ] || { echo "SECOND CHECKIN WAS ALLOWED"; cat /tmp/ck2.json; exit 1; }
+          grep -q "already_checked_in" /tmp/ck2.json || { cat /tmp/ck2.json; exit 1; }
+          curl -sS -m 30 -b "/tmp/$U1.cj" "$BASE/api/me" -o /tmp/ckme.json
+          python3 -c 'import sys,json;u=json.load(open("/tmp/ckme.json"))["user"];print("balance",u["balance"],"checkedToday",u["checkedToday"]);sys.exit(0 if u["balance"]==200000 and u["checkedToday"] else 1)'
+          U2="ckpar${TS}"
+          c2=$(reg "$U2"); echo "register $U2 http=$c2"; [ "$c2" = "200" ] || { cat "/tmp/$U2.reg.json"; exit 1; }
+          for i in 1 2 3 4 5; do curl -sS -m 30 -b "/tmp/$U2.cj" -X POST "$BASE/api/usage" -o "/tmp/p$i.json" -w "%{http_code}\n" > "/tmp/p$i.code" & done; wait
+          succ=0; for i in 1 2 3 4 5; do echo "parallel $i: $(cat /tmp/p$i.code) $(head -c 90 /tmp/p$i.json)"; [ "$(cat /tmp/p$i.code)" = "200" ] && succ=$((succ+1)); done
+          echo "parallel successes=$succ"; [ "$succ" = "1" ] || { echo "EXPECTED EXACTLY ONE SUCCESS"; exit 1; }
+          curl -sS -m 30 -b "/tmp/$U2.cj" "$BASE/api/me" -o /tmp/ckme2.json
+          python3 -c 'import sys,json;u=json.load(open("/tmp/ckme2.json"))["user"];print("balance",u["balance"],"checkedToday",u["checkedToday"]);sys.exit(0 if u["balance"]==200000 and u["checkedToday"] else 1)'
+          echo "CHECKIN_GUARD_OK"

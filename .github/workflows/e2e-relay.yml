@@ -73,5 +73,6 @@ jobs:
             if [ "$code" = "200" ]; then break; fi
             sleep 3
           done
+          echo "ws body head:"; head -c 160 /tmp/ws.json; echo
           python3 -c 'import json;d=json.load(open("/tmp/ws.json"));assert "error" not in d, str(d);c=d["choices"][0]["message"].get("content") or "";print("content_len=",len(c),"has_citation=",("[1]" in c),"|",c[:120].replace("\n"," "));assert len(c)>0,"empty web search answer";print("WEBSEARCH_OK")'
           echo "===== ALL DONE ====="

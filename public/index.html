@@ -421,6 +421,7 @@
   var state = {
     user: null,
     models: [],
+    groups: [],
     keys: [],
     usage: null,
     tab: "overview",
@@ -506,17 +507,27 @@
   var UPSTREAM_URL = "https://api.349581.xyz/v1";
   var UPSTREAM_HOME = "https://api.349581.xyz/";
 
+  // 分组（上游线路）：由 /api/models 返回，前端据此展示与筛选
+  function groupList() {
+    return (state.groups && state.groups.length) ? state.groups : [{ id: "free", name: "免费分组", badge: "免费", desc: "" }];
+  }
+  function groupName(gid) {
+    var gs = groupList();
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === gid) return gs[i].name;
+    return gid || "";
+  }
+
   /* ============================== 首页 ============================== */
   async function renderHome() {
-    if (!state.models.length) {
-      try { var r = await api("/models"); state.models = r.models || []; } catch (e) {}
+    if (!state.models.length || !state.groups.length) {
+      try { var r = await api("/models"); state.models = r.models || []; state.groups = r.groups || []; } catch (e) {}
     }
     var rows = state.models.map(function (m) {
       var priceInTxt = m.priceIn === 0 ? "免费" : "¥" + m.priceIn + " / 1M";
       var priceOutTxt = m.priceOut === 0 ? "免费" : "¥" + m.priceOut + " / 1M";
       var tagCls = m.tag === "免费" ? "tag green" : (m.tag === "热门" ? "tag amber" : "tag");
       return '<tr>' +
-        '<td><div class="mname">' + esc(m.name) + (m.tag ? '<span class="' + tagCls + '">' + esc(m.tag) + "</span>" : "") + '</div><div class="mid">' + esc(m.id) + "</div></td>" +
+        '<td><div class="mname">' + esc(m.name) + (m.tag ? '<span class="' + tagCls + '">' + esc(m.tag) + "</span>" : "") + '</div><div class="mid">' + esc(m.id) + " · " + esc(groupName(m.group)) + "</div></td>" +
         '<td>' + esc(m.vendor) + "</td>" +
         '<td>' + (m.context ? (m.context / 1000) + "K" : "—") + "</td>" +
         "<td>" + priceInTxt + "</td>" +
@@ -530,7 +541,7 @@
       '  -H "Authorization: Bearer sk-你的令牌" \\\n' +
       '  -H "Content-Type: application/json" \\\n' +
       '  -d \'{\n' +
-      '    "model": "Deepseek-V4-Flash",\n' +
+      '    "model": "qwen/qwen3.7-flash:free",\n' +
       '    "messages": [{"role": "user", "content": "你好"}]\n' +
       '  }\'';
 
@@ -556,14 +567,14 @@
           '<a class="btn-pill xs" href="#/register">免费注册</a></div>' +
         "</div></div>" +
       "</div>" +
-      '<div class="promo-bar"><span class="pb-tag">广告</span><span>上游源站推荐：云枢AI · 一站式大模型 API · 官方直连 · 长期稳定</span><a href="' + UPSTREAM_HOME + '" target="_blank" rel="sponsored noopener">立即访问 →</a></div>' +
+      '<div class="promo-bar"><span class="pb-tag">广告</span><span>友情推荐：云枢AI · 一站式大模型 API · 官方直连 · 长期稳定</span><a href="' + UPSTREAM_HOME + '" target="_blank" rel="sponsored noopener">立即访问 →</a></div>' +
 
       "<main>" +
         '<section class="tile tile-light hero">' +
           '<div class="container narrow center">' +
-            '<p class="eyebrow">OpenAI 兼容 · 按量计费</p>' +
+            '<p class="eyebrow">OpenAI 兼容 · 限时免费</p>' +
             '<h1 class="hero-title">一个 API Key，<br>畅连主流大模型。</h1>' +
-            '<p class="hero-lead">XM API 中转站为开发者提供稳定、快速、按量计费的 AI 接口服务。完全兼容 OpenAI SDK，改个地址，几分钟即可接入。</p>' +
+            '<p class="hero-lead">XM API 中转站为开发者提供稳定、快速的 AI 接口服务。完全兼容 OpenAI SDK，改个地址，几分钟即可接入。</p>' +
             '<div class="cta-row">' +
               '<a class="btn-pill" href="#/register">免费注册</a>' +
               '<a class="btn-pill btn-outline" href="javascript:void(0)" data-scroll="models">查看模型价格</a>' +
@@ -572,7 +583,7 @@
               "<li><b>" + state.models.length + "+</b>可用模型</li>" +
               "<li><b>OpenAI</b>完全兼容</li>" +
               "<li><b>SSE</b>流式输出</li>" +
-              "<li><b>5 次</b>新用户免费调用</li>" +
+              "<li><b>" + groupList().length + "</b>个分组 · 当前免费</li>" +
             "</ul>" +
           "</div>" +
         "</section>" +
@@ -591,9 +602,9 @@
         '<section class="tile tile-parchment" id="ad">' +
           '<div class="container narrow">' +
             '<div class="ad-card">' +
-              '<div class="ad-top"><span class="ad-badge">广告 · 上游合作推荐</span><span class="ad-note">XM API 的上游源站 · 官方直连</span></div>' +
+              '<div class="ad-top"><span class="ad-badge">广告 · 友情推荐</span><span class="ad-note">第三方中转站 · 官方直连</span></div>' +
               '<h2 class="d-lg">云枢AI · 一站式大模型 API。</h2>' +
-              '<p class="ad-lead">XM API 的接口全部由上游源站「云枢AI」提供。New API 架构，官方直连不绕路；一个地址接入 DeepSeek、GLM、Kimi、MiniMax、腾讯混元、Step 等主流大模型，长期稳定运行，也欢迎直接访问源站使用。</p>' +
+              '<p class="ad-lead">云枢AI 是一家独立运营的一站式大模型 API 中转站。New API 架构，官方直连不绕路；一个地址接入 DeepSeek、GLM、Kimi、MiniMax、腾讯混元、Step 等主流大模型，长期稳定运行，适合需要更丰富模型选择的开发者直接访问使用。</p>' +
               '<div class="ad-url"><code>' + UPSTREAM_URL + '</code>' + copyBtn(UPSTREAM_URL, "复制地址") + '</div>' +
               '<div class="cta-row" style="justify-content:flex-start">' +
                 '<a class="btn-pill" href="' + UPSTREAM_HOME + '" target="_blank" rel="sponsored noopener">访问云枢AI 源站</a>' +
@@ -605,7 +616,7 @@
 
         '<section class="tile tile-light" id="models">' +
           '<div class="container wide">' +
-            '<div class="tile-head"><h2 class="d-lg">模型与价格。</h2><p class="lead sub">按量计费，用多少扣多少。单位：人民币 / 每百万 tokens。</p></div>' +
+            '<div class="tile-head"><h2 class="d-lg">模型与价格。</h2><p class="lead sub">当前开放「' + esc(groupList().map(function (g) { return g.name; }).join(" / ")) + '」：全部模型限时免费（每日公共额度有限，先到先得）。</p></div>' +
             '<div class="table-card"><div class="table-scroll"><table class="data">' +
               "<thead><tr><th>模型</th><th>厂商</th><th>上下文</th><th>输入价格</th><th>输出价格</th><th>说明</th></tr></thead>" +
               "<tbody>" + rows + "</tbody></table></div></div>" +
@@ -646,8 +657,8 @@
               '<div class="status-cell"><div class="sc-label">运行状态</div><div class="sc-value"><span class="live-dot"></span>在线正常</div><div class="sc-hint">服务持续在线，随时可调用</div></div>' +
               '<div class="status-cell"><div class="sc-label">部署环境</div><div class="sc-value">Vercel 全球边缘节点</div><div class="sc-hint">Serverless 函数，自动扩缩容，无单点</div></div>' +
               '<div class="status-cell"><div class="sc-label">数据存储</div><div class="sc-value">Vercel Blob 云存储</div><div class="sc-hint">账号、令牌、用量记录云端实时同步</div></div>' +
-              '<div class="status-cell"><div class="sc-label">上游通道</div><div class="sc-value">云枢AI 源站直连</div><div class="sc-hint">官方渠道转发，通道稳定低延迟</div></div>' +
-              '<div class="status-cell"><div class="sc-label">可用模型</div><div class="sc-value">' + state.models.length + ' 个主流大模型</div><div class="sc-hint">OpenAI 协议兼容，支持 SSE 流式输出</div></div>' +
+              '<div class="status-cell"><div class="sc-label">上游通道</div><div class="sc-value">BazaarLink 免费通道</div><div class="sc-hint">第三方中转 · 每日公共额度，先到先得</div></div>' +
+              '<div class="status-cell"><div class="sc-label">可用模型</div><div class="sc-value">' + state.models.length + ' 个免费模型</div><div class="sc-hint">OpenAI 协议兼容，支持 SSE 流式输出</div></div>' +
               '<div class="status-cell"><div class="sc-label">计费方式</div><div class="sc-value">按 token 透明计费</div><div class="sc-hint">用多少扣多少，每笔用量与扣费可查</div></div>' +
             "</div>" +
             '<div class="promo-box">' +
@@ -665,7 +676,8 @@
             '<div class="tile-head"><h2 class="d-lg">常见问题。</h2></div>' +
             '<div class="faq">' +
               "<details open><summary>怎么使用这个中转站？</summary><p>注册并登录后，在控制台创建一个 API 令牌，然后把你程序里的 Base URL 改成 " + esc(BASE_URL) + "，把 API Key 换成该令牌即可。支持所有 OpenAI 兼容的客户端和 SDK。</p></details>" +
-              "<details><summary>支持哪些模型？</summary><p>当前可用模型和价格见上方「模型与价格」表格。每个模型都兼容 OpenAI 的 chat/completions 接口。</p></details>" +
+              "<details><summary>支持哪些模型？</summary><p>当前开放「免费分组」，接入 " + groupList().map(function (g) { return g.name; }).join("、") + " 共 " + state.models.length + " 个免费模型，详见上方「模型与价格」表格。每个模型都兼容 OpenAI 的 chat/completions 接口。</p></details>" +
+              "<details><summary>真的免费吗？</summary><p>是的，当前免费分组内所有模型输入/输出价格均为 0，不扣余额也不占用新用户的 5 次免费调用。上游每日提供公共免费额度，高峰期或额度用尽时可能限流或报错，稍后重试即可；后续也会开放更多分组。</p></details>" +
               "<details><summary>如何计费？</summary><p>按实际使用的 token 数量从账户余额中扣除：费用 = 输入 tokens × 输入单价 + 输出 tokens × 输出单价。每一笔扣费都会记录在「用量记录」里。</p></details>" +
               "<details><summary>余额怎么获得？</summary><p>新用户注册即送 5 次免费调用；每日签到可领 ¥0.20 余额；余额不足时可在控制台「充值」页微信扫码充值。</p></details>" +
               "<details><summary>怎么充值？</summary><p>登录后进入控制台「充值」页，微信扫一扫收款码付款，付款后备注用户名并联系站长 QQ 3367548353，核对后充值到余额。</p></details>" +
@@ -784,11 +796,12 @@
     state.loading = true;
     renderDashboard();
     try {
-      var results = await Promise.all([api("/me"), api("/keys"), api("/usage"), state.models.length ? Promise.resolve({ models: state.models }) : api("/models")]);
+      var results = await Promise.all([api("/me"), api("/keys"), api("/usage"), (state.models.length && state.groups.length) ? Promise.resolve({ models: state.models, groups: state.groups }) : api("/models")]);
       state.user = results[0].user;
       state.keys = results[1].keys || [];
       state.usage = results[2];
       state.models = results[3].models || [];
+      state.groups = results[3].groups || state.groups || [];
       state.loading = false;
       renderDashboard();
     } catch (e) {
@@ -867,7 +880,7 @@
       'curl ' + BASE_URL + '/chat/completions \\\n' +
       '  -H "Authorization: Bearer sk-你的令牌" \\\n' +
       '  -H "Content-Type: application/json" \\\n' +
-      '  -d \'{"model":"Deepseek-V4-Flash","messages":[{"role":"user","content":"你好"}]}\'';
+      '  -d \'{"model":"qwen/qwen3.7-flash:free","messages":[{"role":"user","content":"你好"}]}\'';
     var freeLeft = u.freeLeft == null ? 0 : u.freeLeft;
     var freeTotal = u.freeTotal == null ? 5 : u.freeTotal;
     var checked = !!u.checkedToday;
@@ -978,12 +991,16 @@
   function tabModels() {
     var rows = state.models.map(function (m) {
       var tagCls = m.tag === "免费" ? "tag green" : (m.tag === "热门" ? "tag amber" : "tag");
-      return '<tr><td><div class="mname">' + esc(m.name) + (m.tag ? '<span class="' + tagCls + '">' + esc(m.tag) + "</span>" : "") + '</div><div class="mid">' + esc(m.id) + "</div></td>" +
+      return '<tr><td><div class="mname">' + esc(m.name) + (m.tag ? '<span class="' + tagCls + '">' + esc(m.tag) + "</span>" : "") + '</div><div class="mid">' + esc(m.id) + " · " + esc(groupName(m.group)) + "</div></td>" +
         "<td>" + esc(m.vendor) + "</td><td>" + (m.context ? (m.context / 1000) + "K" : "—") + "</td>" +
         "<td>" + (m.priceIn === 0 ? "免费" : "¥" + m.priceIn + " / 1M") + "</td><td>" + (m.priceOut === 0 ? "免费" : "¥" + m.priceOut + " / 1M") + "</td>" +
         '<td class="muted">' + esc(m.desc || "") + "</td></tr>";
     }).join("");
-    return '<div class="card"><h3>模型价格表</h3><p class="muted" style="margin-bottom:14px">单位：人民币 / 每百万 tokens · 按实际用量扣费</p>' +
+    var gInfo = groupList().map(function (g) {
+      return '<div class="info-row"><span>' + esc(g.name) + '</span><b style="font-weight:600;text-align:right">' + esc(g.desc || "") + "</b></div>";
+    }).join("");
+    return '<div class="card"><h3>模型价格表</h3><p class="muted" style="margin-bottom:12px">单位：人民币 / 每百万 tokens · 免费分组内的模型不扣余额、不占免费次数</p>' +
+      '<div class="info-list" style="margin-bottom:14px">' + gInfo + "</div>" +
       '<div class="table-scroll"><table class="data"><thead><tr><th>模型</th><th>厂商</th><th>上下文</th><th>输入价格</th><th>输出价格</th><th>说明</th></tr></thead><tbody>' + rows + "</tbody></table></div></div>";
   }
 
@@ -993,7 +1010,7 @@
       '  -H "Authorization: Bearer sk-你的令牌" \\\n' +
       '  -H "Content-Type: application/json" \\\n' +
       '  -d \'{\n' +
-      '    "model": "Deepseek-V4-Flash",\n' +
+      '    "model": "qwen/qwen3.7-flash:free",\n' +
       '    "messages": [{"role": "user", "content": "你好"}],\n' +
       '    "stream": false\n' +
       '  }\'';
@@ -1004,7 +1021,7 @@
       '    base_url="' + BASE_URL + '",\n' +
       ')\n\n' +
       'resp = client.chat.completions.create(\n' +
-      '    model="Deepseek-V4-Flash",\n' +
+      '    model="qwen/qwen3.7-flash:free",\n' +
       '    messages=[{"role": "user", "content": "你好！"}],\n' +
       ')\n\n' +
       'print(resp.choices[0].message.content)';
@@ -1015,7 +1032,7 @@
       '  baseURL: "' + BASE_URL + '",\n' +
       '});\n\n' +
       'const res = await client.chat.completions.create({\n' +
-      '  model: "Deepseek-V4-Flash",\n' +
+      '  model: "qwen/qwen3.7-flash:free",\n' +
       '  messages: [{ role: "user", content: "你好！" }],\n' +
       '});\n\n' +
       'console.log(res.choices[0].message.content);';
@@ -1130,8 +1147,20 @@
     var sess = pgCurrent();
     var p = state.pg.prefs;
     var busy = !!state.pg.busy;
+    var gs = groupList();
     var curModel = sess.model || (state.models[0] && state.models[0].id) || "";
-    var opts = state.models.map(function (m) {
+    var curGroup = sess.group || "";
+    if (!curGroup) { for (var gi = 0; gi < state.models.length; gi++) { if (state.models[gi].id === curModel) { curGroup = state.models[gi].group || ""; break; } } }
+    if (!curGroup || !gs.some(function (g) { return g.id === curGroup; })) {
+      var cm = null; for (var ci = 0; ci < state.models.length; ci++) { if (state.models[ci].id === curModel) { cm = state.models[ci]; break; } }
+      curGroup = (cm && cm.group) || gs[0].id;
+    }
+    var gModels = state.models.filter(function (m) { return (m.group || gs[0].id) === curGroup; });
+    if (gModels.length && !gModels.some(function (m) { return m.id === curModel; })) curModel = gModels[0].id;
+    var gOpts = gs.map(function (g) {
+      return '<option value="' + esc(g.id) + '"' + (g.id === curGroup ? " selected" : "") + ">" + esc("分组：" + g.name) + "</option>";
+    }).join("");
+    var opts = gModels.map(function (m) {
       return '<option value="' + esc(m.id) + '"' + (m.id === curModel ? " selected" : "") + ">" + esc(m.name + " · " + m.vendor) + "</option>";
     }).join("");
     var lv = p.level;
@@ -1142,6 +1171,7 @@
       '<aside class="pg-side" id="pgSide">' + pgRenderSidebar() + "</aside>" +
       '<div class="pg-main">' +
         '<div class="pg-top">' +
+          '<span class="muted">分组</span><select class="pg-select" id="pgGroup"' + (busy ? " disabled" : "") + ">" + gOpts + "</select>" +
           '<span class="muted">模型</span><select class="pg-select" id="pgModel"' + (busy ? " disabled" : "") + ">" + opts + "</select>" +
           '<label class="pg-toggle' + (p.think ? " on" : "") + '" id="pgThinkLbl" title="关闭后模型不做深度思考，直接回答（不同模型表现略有差异）"><input type="checkbox" id="pgThink"' + (p.think ? " checked" : "") + '><span class="pg-switch"></span>深度思考</label>' +
           '<select class="pg-select" id="pgLevel" title="思考程度（深度思考开启时生效）"' + (!p.think || busy ? " disabled" : "") + ">" + lvOpts + "</select>" +
@@ -1155,7 +1185,7 @@
           '<textarea class="pg-textarea" id="pgInput" placeholder="输入消息，Enter 发送，Shift+Enter 换行；可粘贴或点 📎 上传图片/文件"></textarea>' +
           '<button class="btn-pill" id="pgSend"' + (busy ? " disabled" : "") + ">" + (busy ? "生成中…" : "发送") + "</button>" +
         "</div>" +
-        '<div class="pg-note">支持：📎 图片（可直接识别图片内容）+ 文本/代码文件 · 多个会话互不影响（保存在当前浏览器）· 「深度思考」开启后可在回答上方查看 🧠 思考链 · 「联网搜索」会实时检索网页资料再回答。新用户前 5 次调用免费，之后按模型价格从余额扣费。</div>' +
+        '<div class="pg-note">支持：📎 图片（可直接识别图片内容）+ 文本/代码文件 · 多个会话互不影响（保存在当前浏览器）· 「深度思考」开启后可在回答上方查看 🧠 思考链 · 「联网搜索」会实时检索网页资料再回答。当前免费分组内的模型全部免费（不扣余额、不占免费次数），每日公共额度有限。</div>' +
       "</div></div></div>";
   }
 
@@ -1308,7 +1338,7 @@
       });
 
       // ----- 顶部选项：模型 / 深度思考 / 思考程度 / 联网搜索 -----
-      var thinkCb = $("#pgThink"), levelSel = $("#pgLevel"), searchCb = $("#pgSearch"), modelSel = $("#pgModel");
+      var thinkCb = $("#pgThink"), levelSel = $("#pgLevel"), searchCb = $("#pgSearch"), modelSel = $("#pgModel"), groupSel = $("#pgGroup");
       if (thinkCb) thinkCb.addEventListener("change", function () {
         state.pg.prefs.think = !!thinkCb.checked;
         if (levelSel) levelSel.disabled = !thinkCb.checked || state.pg.busy;
@@ -1322,12 +1352,20 @@
         pgSave();
       });
       if (modelSel) modelSel.addEventListener("change", function () { sess.model = modelSel.value; pgSave(); });
+      if (groupSel) groupSel.addEventListener("change", function () {
+        sess.group = groupSel.value;
+        var gid = groupList()[0].id;
+        var gm = state.models.filter(function (m) { return (m.group || gid) === sess.group; });
+        if (!gm.some(function (m) { return m.id === sess.model; })) sess.model = gm[0] ? gm[0].id : "";
+        pgSave();
+        refreshPg();
+      });
 
       // ----- 侧栏会话：新建 / 切换 / 删除 -----
       var newBtn = $("#pgNew");
       if (newBtn) newBtn.addEventListener("click", function () {
         if (state.pg.busy) return;
-        var ns = { id: pgUid(), title: "新会话", createdAt: Date.now(), updatedAt: Date.now(), model: sess.model || "", messages: [] };
+        var ns = { id: pgUid(), title: "新会话", createdAt: Date.now(), updatedAt: Date.now(), model: sess.model || "", group: sess.group || "", messages: [] };
         state.pg.sessions.unshift(ns);
         state.pg.activeId = ns.id;
         state.pg.attachments = [];
@@ -1500,6 +1538,7 @@
         try { var me = await api("/me"); state.user = me.user; var bp = $(".balance-pill b"); if (bp) bp.textContent = fmtYuan(me.user.balance); } catch (e) {}
         var sb3 = $("#pgSend"); if (sb3) { sb3.disabled = false; sb3.textContent = "发送"; }
         var ms3 = $("#pgModel"); if (ms3) ms3.disabled = false;
+        var gs3 = $("#pgGroup"); if (gs3) gs3.disabled = false;
         var lv3 = $("#pgLevel"); if (lv3) lv3.disabled = !state.pg.prefs.think;
         var nb3 = $("#pgNew"); if (nb3) nb3.disabled = false;
         var ta3 = $("#pgInput"); if (ta3) { try { ta3.focus(); } catch (e) {} }

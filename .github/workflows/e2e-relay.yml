@@ -39,7 +39,7 @@ jobs:
               code=$(curl -sS -m 120 -o "$out" -w "%{http_code}" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d "$data")
               if [ "$code" != "429" ]; then break; fi
               if grep -q "daily limit" "$out" 2>/dev/null; then break; fi
-              n=$((n+1)); echo "  (429 rate limited, retry $n after 12s)"; sleep 12
+              n=$((n+1)); echo "  (429 rate limited, retry $n after 12s)" >&2; sleep 12
             done
             echo "$code"
           }

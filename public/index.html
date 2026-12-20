@@ -451,6 +451,14 @@
     var d = new Date(ts);
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
   }
+  function modelPriceIn(m) {
+    if (m.billing === "per_call") return "¥" + m.pricePerCall + " / 次";
+    return m.priceIn === 0 ? "免费" : "¥" + m.priceIn + " / 1M";
+  }
+  function modelPriceOut(m) {
+    if (m.billing === "per_call") return "按次计费";
+    return m.priceOut === 0 ? "免费" : "¥" + m.priceOut + " / 1M";
+  }
   function fmtYuan(micro) {
     var v = (Number(micro) || 0) / 1e6;
     var s = v.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
@@ -509,7 +517,7 @@
 
   // 分组（上游线路）：由 /api/models 返回，前端据此展示与筛选
   function groupList() {
-    return (state.groups && state.groups.length) ? state.groups : [{ id: "free", name: "免费分组", badge: "免费", desc: "" }];
+    return (state.groups && state.groups.length) ? state.groups : [{ id: "free", name: "特价分组", badge: "按次", desc: "" }];
   }
   function groupName(gid) {
     var gs = groupList();
@@ -523,8 +531,8 @@
       try { var r = await api("/models"); state.models = r.models || []; state.groups = r.groups || []; } catch (e) {}
     }
     var rows = state.models.map(function (m) {
-      var priceInTxt = m.priceIn === 0 ? "免费" : "¥" + m.priceIn + " / 1M";
-      var priceOutTxt = m.priceOut === 0 ? "免费" : "¥" + m.priceOut + " / 1M";
+      var priceInTxt = modelPriceIn(m);
+      var priceOutTxt = modelPriceOut(m);
       var tagCls = m.tag === "免费" ? "tag green" : (m.tag === "热门" ? "tag amber" : "tag");
       return '<tr>' +
         '<td><div class="mname">' + esc(m.name) + (m.tag ? '<span class="' + tagCls + '">' + esc(m.tag) + "</span>" : "") + '</div><div class="mid">' + esc(m.id) + " · " + esc(groupName(m.group)) + "</div></td>" +
@@ -572,7 +580,7 @@
       "<main>" +
         '<section class="tile tile-light hero">' +
           '<div class="container narrow center">' +
-            '<p class="eyebrow">OpenAI 兼容 · 免费体验 + 按量计费</p>' +
+            '<p class="eyebrow">OpenAI 兼容 · 按次 + 按量计费</p>' +
             '<h1 class="hero-title">一个 API Key，<br>畅连主流大模型。</h1>' +
             '<p class="hero-lead">XM API 中转站为开发者提供稳定、快速的 AI 接口服务。完全兼容 OpenAI SDK，改个地址，几分钟即可接入。</p>' +
             '<div class="cta-row">' +
@@ -616,7 +624,7 @@
 
         '<section class="tile tile-light" id="models">' +
           '<div class="container wide">' +
-            '<div class="tile-head"><h2 class="d-lg">模型与价格。</h2><p class="lead sub">当前开放「' + esc(groupList().map(function (g) { return g.name; }).join(" / ")) + '」：免费分组限时免费；云枢AI 分组按量计费，新用户送 5 次免费调用。</p></div>' +
+            '<div class="tile-head"><h2 class="d-lg">模型与价格。</h2><p class="lead sub">当前开放「' + esc(groupList().map(function (g) { return g.name; }).join(" / ")) + '」：特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按原本 token 价，每次立减 ¥0.01。新用户送 5 次免费调用。</p></div>' +
             '<div class="table-card"><div class="table-scroll"><table class="data">' +
               "<thead><tr><th>模型</th><th>厂商</th><th>上下文</th><th>输入价格</th><th>输出价格</th><th>说明</th></tr></thead>" +
               "<tbody>" + rows + "</tbody></table></div></div>" +
@@ -657,9 +665,9 @@
               '<div class="status-cell"><div class="sc-label">运行状态</div><div class="sc-value"><span class="live-dot"></span>在线正常</div><div class="sc-hint">服务持续在线，随时可调用</div></div>' +
               '<div class="status-cell"><div class="sc-label">部署环境</div><div class="sc-value">Vercel 全球边缘节点</div><div class="sc-hint">Serverless 函数，自动扩缩容，无单点</div></div>' +
               '<div class="status-cell"><div class="sc-label">数据存储</div><div class="sc-value">Vercel Blob 云存储</div><div class="sc-hint">账号、令牌、用量记录云端实时同步</div></div>' +
-              '<div class="status-cell"><div class="sc-label">上游通道</div><div class="sc-value">云枢AI + BazaarLink 双通道</div><div class="sc-hint">云枢AI 按量计费 · 免费分组每日公共额度</div></div>' +
+              '<div class="status-cell"><div class="sc-label">上游通道</div><div class="sc-value">云枢AI + BazaarLink 双通道</div><div class="sc-hint">云枢AI 按量每次立减 ¥0.01 · 特价分组按次计费</div></div>' +
               '<div class="status-cell"><div class="sc-label">可用模型</div><div class="sc-value">' + state.models.length + ' 个可用模型</div><div class="sc-hint">OpenAI 协议兼容，支持 SSE 流式输出</div></div>' +
-              '<div class="status-cell"><div class="sc-label">计费方式</div><div class="sc-value">按 token 透明计费</div><div class="sc-hint">用多少扣多少，每笔用量与扣费可查</div></div>' +
+              '<div class="status-cell"><div class="sc-label">计费方式</div><div class="sc-value">按次 + 按 token 计费</div><div class="sc-hint">特价分组按次，云枢AI 按量每次立减 ¥0.01</div></div>' +
             "</div>" +
             '<div class="promo-box">' +
               "<div><h3>把 XM API 推荐给朋友</h3><p>新用户送 5 次免费调用，每日签到领 ¥0.2 余额，一个 API Key 畅连 " + state.models.length + " 个主流大模型。把链接分享给同学、同事或群聊，一起把 API 账单打下来。</p></div>" +
@@ -677,8 +685,8 @@
             '<div class="faq">' +
               "<details open><summary>怎么使用这个中转站？</summary><p>注册并登录后，在控制台创建一个 API 令牌，然后把你程序里的 Base URL 改成 " + esc(BASE_URL) + "，把 API Key 换成该令牌即可。支持所有 OpenAI 兼容的客户端和 SDK。</p></details>" +
               "<details><summary>支持哪些模型？</summary><p>当前开放「" + groupList().map(function (g) { return g.name; }).join("、") + "」，共 " + state.models.length + " 个模型：" + groupList().map(function (g) { return g.name + " " + state.models.filter(function (m) { return (m.group || groupList()[0].id) === g.id; }).length + " 个"; }).join("、") + "，详见上方「模型与价格」表格。每个模型都兼容 OpenAI 的 chat/completions 接口。</p></details>" +
-              "<details><summary>真的免费吗？</summary><p>「免费分组」内所有模型输入/输出价格均为 0，不扣余额也不占用新用户的 5 次免费调用（上游每日公共额度有限，高峰期或额度用尽时可能限流或报错，稍后重试即可）。「云枢AI 分组」为按量计费，新用户送 5 次免费调用，每日签到领 ¥0.2 余额。</p></details>" +
-              "<details><summary>如何计费？</summary><p>免费分组内模型 0 元，不扣余额；云枢AI 分组按实际使用的 token 数量从账户余额中扣除：费用 = 输入 tokens × 输入单价 + 输出 tokens × 输出单价。每一笔扣费都会记录在「用量记录」里。</p></details>" +
+              "<details><summary>两种分组怎么计费？</summary><p>「特价分组」（BazaarLink）：按次计费，千问 ¥0.09/次、DeepSeek ¥0.01/次、其他模型 ¥0.03/次，每次对话从余额扣一次。「云枢AI 分组」：按原本 token 价计费（输入 tokens × 输入单价 + 输出 tokens × 输出单价），每次调用再立减 ¥0.01（最低 0 元）。新用户注册送 5 次免费调用（不扣余额），每日签到领 ¥0.2 余额。</p></details>" +
+              "<details><summary>如何计费？</summary><p>「特价分组」按次计费：每完成一次对话扣对应模型的单次价格（千问 ¥0.09、DeepSeek ¥0.01、其他 ¥0.03）。「云枢AI 分组」按实际使用的 token 从余额扣除，每次调用立减 ¥0.01（最低 0 元）。每一笔扣费都会记录在「用量记录」里。</p></details>" +
               "<details><summary>余额怎么获得？</summary><p>新用户注册即送 5 次免费调用；每日签到可领 ¥0.20 余额；余额不足时可在控制台「充值」页微信扫码充值。</p></details>" +
               "<details><summary>怎么充值？</summary><p>登录后进入控制台「充值」页，微信扫一扫收款码付款，付款后备注用户名并联系站长 QQ 3367548353，核对后充值到余额。</p></details>" +
               "<details><summary>支持流式输出吗？</summary><p>支持。请求时带上 \"stream\": true，接口会以 SSE（data: ...）的形式逐段返回内容。</p></details>" +
@@ -993,13 +1001,13 @@
       var tagCls = m.tag === "免费" ? "tag green" : (m.tag === "热门" ? "tag amber" : "tag");
       return '<tr><td><div class="mname">' + esc(m.name) + (m.tag ? '<span class="' + tagCls + '">' + esc(m.tag) + "</span>" : "") + '</div><div class="mid">' + esc(m.id) + " · " + esc(groupName(m.group)) + "</div></td>" +
         "<td>" + esc(m.vendor) + "</td><td>" + (m.context ? (m.context / 1000) + "K" : "—") + "</td>" +
-        "<td>" + (m.priceIn === 0 ? "免费" : "¥" + m.priceIn + " / 1M") + "</td><td>" + (m.priceOut === 0 ? "免费" : "¥" + m.priceOut + " / 1M") + "</td>" +
+        "<td>" + modelPriceIn(m) + "</td><td>" + modelPriceOut(m) + "</td>" +
         '<td class="muted">' + esc(m.desc || "") + "</td></tr>";
     }).join("");
     var gInfo = groupList().map(function (g) {
       return '<div class="info-row"><span>' + esc(g.name) + '</span><b style="font-weight:600;text-align:right">' + esc(g.desc || "") + "</b></div>";
     }).join("");
-    return '<div class="card"><h3>模型价格表</h3><p class="muted" style="margin-bottom:12px">单位：人民币 / 每百万 tokens · 免费分组不扣余额、不占免费次数；云枢AI 分组按量扣余额（新用户 5 次免费）</p>' +
+    return '<div class="card"><h3>模型价格表</h3><p class="muted" style="margin-bottom:12px">特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按量计费（单位：人民币 / 每百万 tokens），每次调用立减 ¥0.01。新用户前 5 次免费。</p>' +
       '<div class="info-list" style="margin-bottom:14px">' + gInfo + "</div>" +
       '<div class="table-scroll"><table class="data"><thead><tr><th>模型</th><th>厂商</th><th>上下文</th><th>输入价格</th><th>输出价格</th><th>说明</th></tr></thead><tbody>' + rows + "</tbody></table></div></div>";
   }
@@ -1185,7 +1193,7 @@
           '<textarea class="pg-textarea" id="pgInput" placeholder="输入消息，Enter 发送，Shift+Enter 换行；可粘贴或点 📎 上传图片/文件"></textarea>' +
           '<button class="btn-pill" id="pgSend"' + (busy ? " disabled" : "") + ">" + (busy ? "生成中…" : "发送") + "</button>" +
         "</div>" +
-        '<div class="pg-note">支持：📎 图片（可直接识别图片内容）+ 文本/代码文件 · 多个会话互不影响（保存在当前浏览器）· 「深度思考」开启后可在回答上方查看 🧠 思考链 · 「联网搜索」会实时检索网页资料再回答。免费分组内的模型全部免费（不扣余额、不占免费次数）；云枢AI 分组按量计费，新用户前 5 次免费。</div>' +
+        '<div class="pg-note">支持：📎 图片（可直接识别图片内容）+ 文本/代码文件 · 多个会话互不影响（保存在当前浏览器）· 「深度思考」开启后可在回答上方查看 🧠 思考链 · 「联网搜索」会实时检索网页资料再回答。特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按量计费，每次立减 ¥0.01。新用户前 5 次免费。</div>' +
       "</div></div></div>";
   }
 

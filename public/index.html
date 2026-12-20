@@ -248,18 +248,72 @@
   .empty-state .big { font-size: 28px; margin-bottom: 8px; opacity: .55; }
 
   /* Playground */
-  .pg-top { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
-  .pg-select { background: var(--parchment); border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 9999px; padding: 9px 16px; font-size: 14px; letter-spacing: -0.224px; color: var(--ink); outline: none; -webkit-appearance: none; appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237a7a7a' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
-  .pg-msgs { min-height: 280px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--parchment); border-radius: 18px; margin-bottom: 14px; }
-  .msg { max-width: 84%; padding: 11px 16px; border-radius: 18px; font-size: 15px; line-height: 1.55; letter-spacing: -0.24px; white-space: pre-wrap; word-break: break-word; }
+  .pg-top { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .pg-select { background: var(--parchment); border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 9999px; padding: 8px 32px 8px 14px; font-size: 14px; letter-spacing: -0.224px; color: var(--ink); outline: none; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237a7a7a' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; max-width: 100%; }
+  .pg-select:disabled { opacity: .4; cursor: not-allowed; }
+  .card.pg-card { padding: 20px; }
+  .pg-layout { display: flex; gap: 14px; align-items: stretch; }
+  .pg-side { width: 228px; flex: 0 0 228px; display: flex; flex-direction: column; gap: 10px; background: var(--parchment); border: 1px solid rgba(0,0,0,.05); border-radius: 16px; padding: 12px; min-height: 560px; max-height: 690px; }
+  .pg-new { width: 100%; border: 0; border-radius: 9999px; background: var(--primary); color: #fff; font-size: 14px; letter-spacing: -0.224px; padding: 10px 12px; white-space: nowrap; transition: opacity .15s; }
+  .pg-new:hover { opacity: .92; }
+  .pg-new:disabled { opacity: .45; cursor: not-allowed; }
+  .pg-sess-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 0 -4px; padding: 0 4px; }
+  .pg-sess { display: flex; align-items: center; gap: 6px; padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 14px; letter-spacing: -0.224px; color: var(--ink-80); background: transparent; border: 0; text-align: left; width: 100%; }
+  .pg-sess:hover { background: rgba(0,0,0,.05); }
+  .pg-sess.active { background: var(--canvas); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .pg-sess .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg-sess .del { flex: 0 0 auto; border: 0; background: transparent; color: var(--ink-48); font-size: 16px; line-height: 1; padding: 2px 5px; border-radius: 6px; opacity: .55; }
+  .pg-sess .del:hover { opacity: 1; color: #d70015; background: rgba(215,0,21,.08); }
+  .pg-sess-empty { font-size: 12px; color: var(--ink-48); padding: 8px 4px; text-align: center; }
+  .pg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .pg-msgs { flex: 1; min-height: 320px; max-height: 540px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--parchment); border-radius: 18px; margin-bottom: 12px; }
+  .msg { max-width: 86%; padding: 11px 16px; border-radius: 18px; font-size: 15px; line-height: 1.55; letter-spacing: -0.24px; white-space: pre-wrap; word-break: break-word; }
   .msg.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 5px; }
-  .msg.assistant { align-self: flex-start; background: var(--canvas); color: var(--ink); border: 1px solid var(--hairline); border-bottom-left-radius: 5px; }
+  .msg.user .msg-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; white-space: normal; }
+  .msg.user .msg-imgs img { max-width: 150px; max-height: 150px; border-radius: 10px; display: block; background: rgba(255,255,255,.2); }
+  .msg.user .msg-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; white-space: normal; }
+  .msg.user .msg-file { background: rgba(255,255,255,.18); border-radius: 8px; padding: 4px 10px; font-size: 12px; letter-spacing: -0.12px; }
+  .msg.assistant { align-self: flex-start; background: var(--canvas); color: var(--ink); border: 1px solid var(--hairline); border-bottom-left-radius: 5px; max-width: 92%; }
+  .msg.assistant.error { border-color: rgba(215,0,21,.3); color: #b3261e; }
   .msg .role { display: none; }
-  .pg-input-row { display: flex; gap: 10px; align-items: stretch; }
-  .pg-textarea { flex: 1; min-height: 46px; max-height: 160px; resize: vertical; background: var(--canvas); border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 18px; padding: 11px 18px; font-size: 17px; letter-spacing: -0.374px; color: var(--ink); outline: none; }
+  .pg-think { margin-bottom: 8px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--parchment); overflow: hidden; white-space: normal; text-align: left; }
+  .pg-think summary { cursor: pointer; padding: 7px 12px; font-size: 12px; letter-spacing: -0.12px; color: var(--ink-48); user-select: none; list-style: none; display: flex; align-items: center; gap: 6px; }
+  .pg-think summary::-webkit-details-marker { display: none; }
+  .pg-think summary::before { content: "▸"; font-size: 10px; transition: transform .15s; }
+  .pg-think[open] summary::before { transform: rotate(90deg); }
+  .pg-think-body { padding: 8px 12px 10px; font-size: 13px; line-height: 1.6; color: var(--ink-48); white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow-y: auto; border-top: 1px dashed var(--hairline); }
+  .pg-typing { display: inline-block; animation: pgBlink 1.1s infinite; color: var(--ink-48); letter-spacing: 2px; }
+  @keyframes pgBlink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+  .pg-toggle { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: -0.12px; color: var(--ink-80); cursor: pointer; user-select: none; background: var(--parchment); border: 1px solid rgba(0,0,0,.06); border-radius: 9999px; padding: 7px 12px; white-space: nowrap; }
+  .pg-toggle input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+  .pg-switch { width: 30px; height: 18px; border-radius: 9999px; background: rgba(0,0,0,.18); position: relative; transition: background .15s; flex: 0 0 auto; }
+  .pg-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .pg-toggle input:checked + .pg-switch { background: #34c759; }
+  .pg-toggle.blue input:checked + .pg-switch { background: #0a84ff; }
+  .pg-toggle input:checked + .pg-switch::after { transform: translateX(12px); }
+  .pg-toggle.on { color: var(--ink); }
+  .pg-attach-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .pg-attach-row:empty { display: none; }
+  .pg-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; background: var(--parchment); border: 1px solid rgba(0,0,0,.08); border-radius: 12px; padding: 5px 8px; font-size: 12px; letter-spacing: -0.12px; color: var(--ink-80); max-width: 210px; white-space: nowrap; }
+  .pg-chip img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; display: block; }
+  .pg-chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 128px; }
+  .pg-chip .rm { border: 0; background: rgba(0,0,0,.08); color: var(--ink); width: 18px; height: 18px; border-radius: 50%; font-size: 12px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .pg-chip .rm:hover { background: rgba(0,0,0,.18); }
+  .pg-input-row { display: flex; gap: 10px; align-items: flex-end; }
+  .pg-attach-btn { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); background: var(--canvas); font-size: 19px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-80); padding: 0; }
+  .pg-attach-btn:hover { background: var(--parchment); }
+  .pg-textarea { flex: 1; min-height: 46px; max-height: 160px; resize: vertical; background: var(--canvas); border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 18px; padding: 11px 18px; font-size: 16px; letter-spacing: -0.32px; color: var(--ink); outline: none; }
   .pg-textarea:focus { border-color: var(--primary-focus); box-shadow: 0 0 0 2px var(--primary-focus); }
-  .pg-input-row .btn-pill { padding: 0 26px; }
-  .pg-note { font-size: 12px; letter-spacing: -0.12px; color: var(--ink-48); margin-top: 12px; }
+  .pg-input-row .btn-pill { padding: 0 24px; height: 46px; }
+  .pg-note { font-size: 12px; letter-spacing: -0.12px; color: var(--ink-48); margin-top: 10px; line-height: 1.6; }
+  @media (max-width: 833px) {
+    .pg-layout { flex-direction: column; }
+    .pg-side { width: 100%; flex: none; min-height: 0; max-height: 170px; flex-direction: row; flex-wrap: nowrap; align-items: center; }
+    .pg-new { width: auto; flex: 0 0 auto; }
+    .pg-sess-list { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; flex: 1; min-width: 0; align-items: center; }
+    .pg-sess { width: auto; flex: 0 0 auto; max-width: 150px; }
+    .pg-msgs { max-height: 420px; }
+  }
 
   /* Toast */
   .toast-wrap { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
@@ -371,7 +425,7 @@
     usage: null,
     tab: "overview",
     createdKey: null,
-    pg: { messages: [], busy: false },
+    pg: { sessions: [], activeId: null, busy: false, loadedFor: null, attachments: [], prefs: { think: true, level: "medium", search: false } },
     loading: false
   };
 
@@ -788,6 +842,7 @@
     if (logoutBtn) logoutBtn.addEventListener("click", async function () {
       try { await api("/auth/logout", { method: "POST" }); } catch (e) {}
       state.user = null; state.keys = []; state.usage = null;
+      state.pg = { sessions: [], activeId: null, busy: false, loadedFor: null, attachments: [], prefs: { think: true, level: "medium", search: false } };
       toast("已退出登录");
       location.hash = "#/";
     });
@@ -977,19 +1032,131 @@
       '<div class="card"><div class="card-head" style="margin-bottom:12px"><h3>Node.js 示例（openai 官方 SDK）</h3>' + copyBtn(node) + '</div><pre class="code">' + esc(node) + "</pre></div>";
   }
 
+  /* ---------- Playground 数据层（多会话 + 本地持久化 + 附件） ---------- */
+  function pgUid() { return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pgBlankPrefs() { return { think: true, level: "medium", search: false }; }
+  function pgStoreKey() { return "xm_pg_v2_" + ((state.user && state.user.id) || "guest"); }
+  function pgInit() {
+    var uid = (state.user && state.user.id) || "guest";
+    if (state.pg.loadedFor === uid) return;
+    state.pg.loadedFor = uid;
+    state.pg.sessions = []; state.pg.activeId = null; state.pg.busy = false; state.pg.attachments = [];
+    state.pg.prefs = pgBlankPrefs();
+    try {
+      var raw = localStorage.getItem(pgStoreKey());
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && Array.isArray(d.sessions)) {
+          state.pg.sessions = d.sessions.filter(function (s) { return s && s.id && Array.isArray(s.messages); }).map(function (s) {
+            return {
+              id: s.id, title: s.title || "新会话", createdAt: s.createdAt || Date.now(), updatedAt: s.updatedAt || Date.now(), model: s.model || "",
+              messages: s.messages.filter(function (m) { return m && (m.role === "user" || m.role === "assistant"); }).map(function (m) {
+                return { role: m.role, content: m.content || "", reasoning: m.reasoning || "", error: !!m.error, attachments: Array.isArray(m.attachments) ? m.attachments : [] };
+              })
+            };
+          });
+          state.pg.activeId = d.activeId || null;
+        }
+        if (d && d.prefs) {
+          state.pg.prefs.think = d.prefs.think !== false;
+          state.pg.prefs.level = ["low", "medium", "high"].indexOf(d.prefs.level) >= 0 ? d.prefs.level : "medium";
+          state.pg.prefs.search = !!d.prefs.search;
+        }
+      }
+    } catch (e) {}
+    if (!state.pg.sessions.length) {
+      state.pg.sessions.push({ id: pgUid(), title: "新会话", createdAt: Date.now(), updatedAt: Date.now(), model: "", messages: [] });
+    }
+    if (!state.pg.sessions.some(function (s) { return s.id === state.pg.activeId; })) state.pg.activeId = state.pg.sessions[0].id;
+  }
+  function pgSave() {
+    var slim = { activeId: state.pg.activeId, prefs: state.pg.prefs, sessions: state.pg.sessions.slice(0, 40) };
+    try {
+      var json = JSON.stringify(slim);
+      if (json.length > 4200000) throw new Error("too big");
+      localStorage.setItem(pgStoreKey(), json);
+    } catch (e) {
+      // 超出本地存储配额时：去掉历史图片数据再保存（保留文字与文件名）
+      try {
+        var slim2 = { activeId: state.pg.activeId, prefs: state.pg.prefs, sessions: state.pg.sessions.slice(0, 40).map(function (s) {
+          var ms = s.messages.map(function (m) {
+            if (!m.attachments || !m.attachments.length) return m;
+            return Object.assign({}, m, { attachments: m.attachments.map(function (a) { return a.type === "image" ? { type: "image", name: a.name, dataUrl: "", dropped: true } : a; }) });
+          });
+          return Object.assign({}, s, { messages: ms });
+        }) };
+        localStorage.setItem(pgStoreKey(), JSON.stringify(slim2));
+      } catch (e2) {}
+    }
+  }
+  function pgCurrent() {
+    pgInit();
+    var s = state.pg.sessions.find(function (x) { return x.id === state.pg.activeId; });
+    if (!s) { s = state.pg.sessions[0]; state.pg.activeId = s.id; }
+    return s;
+  }
+  function pgRenderSidebar() {
+    var list = state.pg.sessions.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); }).map(function (s) {
+      return '<div class="pg-sess' + (s.id === state.pg.activeId ? " active" : "") + '" data-sid="' + esc(s.id) + '" role="button" tabindex="0"><span class="t">' + esc(s.title || "新会话") + '</span><button class="del" data-del="' + esc(s.id) + '" title="删除会话" aria-label="删除会话">×</button></div>';
+    }).join("");
+    return '<button class="pg-new" id="pgNew"' + (state.pg.busy ? " disabled" : "") + '>＋ 新建会话</button><div class="pg-sess-list" id="pgSessList">' + (list || '<div class="pg-sess-empty">暂无会话</div>') + "</div>";
+  }
+  function pgRenderMessages(sess) {
+    if (!sess.messages.length) return '<div class="empty-state"><div class="big">💬</div>输入消息开始对话，或点左下角 📎 上传图片 / 文件<br><span style="font-size:12px">多会话 · 深度思考与思考链 · 联网搜索 · 图片识别</span></div>';
+    return sess.messages.map(function (m) {
+      if (m.role === "user") {
+        var inner = "";
+        var imgs = (m.attachments || []).filter(function (x) { return x.type === "image"; });
+        var files = (m.attachments || []).filter(function (x) { return x.type === "file"; });
+        if (imgs.length) inner += '<div class="msg-imgs">' + imgs.map(function (x) {
+          return x.dataUrl ? '<img src="' + esc(x.dataUrl) + '" alt="' + esc(x.name || "图片") + '">' : '<span class="msg-file">🖼 ' + esc(x.name || "图片") + "（历史图片已省略）</span>";
+        }).join("") + "</div>";
+        if (files.length) inner += '<div class="msg-files">' + files.map(function (x) { return '<span class="msg-file">📄 ' + esc(x.name) + "</span>"; }).join("") + "</div>";
+        return '<div class="msg user"><div class="role">我</div>' + (m.content ? '<div class="body">' + esc(m.content) + "</div>" : "") + inner + "</div>";
+      }
+      var out = '<div class="msg assistant' + (m.error ? " error" : "") + '"><div class="role">AI</div>';
+      if (m.reasoning) out += '<details class="pg-think" open><summary>🧠 思考链 · <span class="pg-think-len">' + (m.reasoning || "").length + '</span> 字</summary><div class="pg-think-body">' + esc(m.reasoning) + "</div></details>";
+      var bodyHtml;
+      if (m.content) bodyHtml = esc(m.content);
+      else if (m.pending || m.isStreaming) bodyHtml = '<span class="pg-typing">…</span>';
+      else bodyHtml = "";
+      out += '<div class="body pg-answer">' + bodyHtml + "</div></div>";
+      return out;
+    }).join("");
+  }
+
   function tabPlayground() {
+    pgInit();
+    var sess = pgCurrent();
+    var p = state.pg.prefs;
+    var busy = !!state.pg.busy;
+    var curModel = sess.model || (state.models[0] && state.models[0].id) || "";
     var opts = state.models.map(function (m) {
-      return '<option value="' + esc(m.id) + '">' + esc(m.name + " · " + m.vendor) + "</option>";
+      return '<option value="' + esc(m.id) + '"' + (m.id === curModel ? " selected" : "") + ">" + esc(m.name + " · " + m.vendor) + "</option>";
     }).join("");
-    var msgs = state.pg.messages.map(function (m) {
-      return '<div class="msg ' + m.role + '"><div class="role">' + (m.role === "user" ? "我" : "AI") + '</div><div class="body">' + esc(m.content) + "</div></div>";
+    var lv = p.level;
+    var lvOpts = [["low", "思考程度：低 · 快速"], ["medium", "思考程度：中 · 均衡（推荐）"], ["high", "思考程度：高 · 深度推理"]].map(function (x) {
+      return '<option value="' + x[0] + '"' + (x[0] === lv ? " selected" : "") + ">" + x[1] + "</option>";
     }).join("");
-    return '<div class="card">' +
-      '<div class="pg-top"><span class="muted">模型</span><select class="pg-select" id="pgModel">' + opts + '</select><span class="muted" style="margin-left:auto">使用当前令牌直接调用 /v1/chat/completions</span></div>' +
-      '<div class="pg-msgs" id="pgMessages">' + (msgs || '<div class="empty-state">输入一条消息，开始体验模型</div>') + "</div>" +
-      '<div class="pg-input-row"><textarea class="pg-textarea" id="pgInput" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea><button class="btn-pill" id="pgSend">发送</button></div>' +
-      '<div class="pg-note">新用户前 5 次调用免费（不扣余额）；之后按「模型价格」从余额扣费。历史消息会一并发送给模型。</div>' +
-      "</div>";
+    return '<div class="card pg-card"><div class="pg-layout">' +
+      '<aside class="pg-side" id="pgSide">' + pgRenderSidebar() + "</aside>" +
+      '<div class="pg-main">' +
+        '<div class="pg-top">' +
+          '<span class="muted">模型</span><select class="pg-select" id="pgModel"' + (busy ? " disabled" : "") + ">" + opts + "</select>" +
+          '<label class="pg-toggle' + (p.think ? " on" : "") + '" id="pgThinkLbl" title="关闭后模型不做深度思考，直接回答（不同模型表现略有差异）"><input type="checkbox" id="pgThink"' + (p.think ? " checked" : "") + '><span class="pg-switch"></span>深度思考</label>' +
+          '<select class="pg-select" id="pgLevel" title="思考程度（深度思考开启时生效）"' + (!p.think || busy ? " disabled" : "") + ">" + lvOpts + "</select>" +
+          '<label class="pg-toggle blue' + (p.search ? " on" : "") + '" id="pgSearchLbl" title="开启后先实时检索网页资料，再结合资料回答（会额外消耗少量 tokens）"><input type="checkbox" id="pgSearch"' + (p.search ? " checked" : "") + '><span class="pg-switch"></span>联网搜索</label>' +
+        "</div>" +
+        '<div class="pg-msgs" id="pgMessages">' + pgRenderMessages(sess) + "</div>" +
+        '<div class="pg-attach-row" id="pgAttachRow"></div>' +
+        '<div class="pg-input-row">' +
+          '<button class="pg-attach-btn" id="pgAttachBtn" title="上传图片或文本文件" aria-label="上传图片或文件">📎</button>' +
+          '<input type="file" id="pgFile" multiple accept="image/*,.txt,.md,.markdown,.csv,.tsv,.json,.jsonl,.xml,.yml,.yaml,.js,.mjs,.cjs,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.h,.hpp,.cs,.go,.rs,.rb,.php,.sh,.bash,.sql,.html,.htm,.css,.scss,.less,.vue,.log,.ini,.conf,.toml,.env" style="display:none">' +
+          '<textarea class="pg-textarea" id="pgInput" placeholder="输入消息，Enter 发送，Shift+Enter 换行；可粘贴或点 📎 上传图片/文件"></textarea>' +
+          '<button class="btn-pill" id="pgSend"' + (busy ? " disabled" : "") + ">" + (busy ? "生成中…" : "发送") + "</button>" +
+        "</div>" +
+        '<div class="pg-note">支持：📎 图片（可直接识别图片内容）+ 文本/代码文件 · 多个会话互不影响（保存在当前浏览器）· 「深度思考」开启后可在回答上方查看 🧠 思考链 · 「联网搜索」会实时检索网页资料再回答。新用户前 5 次调用免费，之后按模型价格从余额扣费。</div>' +
+      "</div></div></div>";
   }
 
   /* ---------- 控制台事件绑定 ---------- */
@@ -1049,48 +1216,245 @@
     }
 
     if (tab === "playground") {
+      pgInit();
+      var sess = pgCurrent();
       var ta = $("#pgInput"), sendBtn = $("#pgSend"), box = $("#pgMessages");
-      function scrollBottom() { if (box) box.scrollTop = box.scrollHeight; }
-      scrollBottom();
+      var fileInput = $("#pgFile"), attachRow = $("#pgAttachRow");
+      if (box) box.scrollTop = box.scrollHeight;
+      if (ta && !state.pg.busy) { try { ta.focus(); } catch (e) {} }
+
+      function refreshPg() {
+        var tc = $("#tabContent");
+        if (tc) { tc.innerHTML = tabPlayground(); wireTab("playground"); }
+      }
+      function updateSidebarTitle() {
+        var el = document.querySelector('.pg-sess[data-sid="' + sess.id + '"] .t');
+        if (el) el.textContent = sess.title || "新会话";
+      }
+      function paint() {
+        if (!box) return;
+        box.innerHTML = pgRenderMessages(sess);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      // ----- 附件（图片 / 文本文件） -----
+      var TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|yml|yaml|js|mjs|cjs|ts|jsx|tsx|py|java|c|cpp|h|hpp|cs|go|rs|rb|php|sh|bash|sql|html|htm|css|scss|less|vue|log|ini|conf|toml|env)$/i;
+      var MAX_TEXT = 20000;
+      function renderAttachRow() {
+        if (!attachRow) return;
+        attachRow.innerHTML = state.pg.attachments.map(function (a, i) {
+          if (a.type === "image") return '<span class="pg-chip"><img src="' + esc(a.dataUrl) + '" alt=""><span class="nm">' + esc(a.name) + '</span><button class="rm" data-rm="' + i + '" title="移除">×</button></span>';
+          return '<span class="pg-chip"><span>📄</span><span class="nm">' + esc(a.name) + (a.truncated ? "（已截断）" : "") + '</span><button class="rm" data-rm="' + i + '" title="移除">×</button></span>';
+        }).join("");
+      }
+      function compressImage(file) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var max = 1280, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+              if (w > max || h > max) { var sc = Math.min(max / w, max / h); w = Math.round(w * sc); h = Math.round(h * sc); }
+              var c = document.createElement("canvas"); c.width = w; c.height = h;
+              var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+              var out = c.toDataURL("image/jpeg", 0.82);
+              URL.revokeObjectURL(url); resolve(out);
+            } catch (err) { URL.revokeObjectURL(url); reject(err); }
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("图片读取失败")); };
+          img.src = url;
+        });
+      }
+      async function addFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList || []);
+        if (!files.length) return;
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i];
+          if (!f) continue;
+          if (state.pg.attachments.length >= 8) { toast("一次最多附带 8 个文件/图片", "err"); break; }
+          if (f.type && f.type.indexOf("image/") === 0) {
+            if (f.size > 12 * 1024 * 1024) { toast("图片太大（>12MB）：" + f.name, "err"); continue; }
+            try {
+              var dataUrl = await compressImage(f);
+              state.pg.attachments.push({ aid: pgUid(), type: "image", name: f.name || "图片", dataUrl: dataUrl, size: f.size });
+            } catch (e) { toast("图片处理失败：" + f.name, "err"); }
+          } else if ((f.type && f.type.indexOf("text/") === 0) || TEXT_EXT.test(f.name || "") || /json|xml|javascript/.test(f.type || "")) {
+            try {
+              var raw = await f.slice(0, 400000).text();
+              var txt = raw.slice(0, MAX_TEXT);
+              state.pg.attachments.push({ aid: pgUid(), type: "file", name: f.name || "文件.txt", text: txt, truncated: raw.length > MAX_TEXT, size: f.size });
+            } catch (e) { toast("文件读取失败：" + f.name, "err"); }
+          } else {
+            toast("暂不支持该类型：" + (f.name || "文件") + "（支持图片和文本/代码文件）", "err");
+          }
+        }
+        renderAttachRow();
+      }
+      var attachBtn = $("#pgAttachBtn");
+      if (attachBtn && fileInput) attachBtn.addEventListener("click", function () { fileInput.click(); });
+      if (fileInput) fileInput.addEventListener("change", function () { addFiles(fileInput.files); fileInput.value = ""; });
+      if (attachRow) attachRow.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-rm]") : null;
+        if (!b) return;
+        var idx = +b.getAttribute("data-rm");
+        state.pg.attachments.splice(idx, 1);
+        renderAttachRow();
+      });
+      renderAttachRow();
+      if (ta) ta.addEventListener("paste", function (e) {
+        var all = (e.clipboardData && e.clipboardData.files) || [];
+        var imgs = Array.prototype.slice.call(all).filter(function (f) { return f.type && f.type.indexOf("image/") === 0; });
+        if (imgs.length) { e.preventDefault(); addFiles(imgs); }
+      });
+
+      // ----- 顶部选项：模型 / 深度思考 / 思考程度 / 联网搜索 -----
+      var thinkCb = $("#pgThink"), levelSel = $("#pgLevel"), searchCb = $("#pgSearch"), modelSel = $("#pgModel");
+      if (thinkCb) thinkCb.addEventListener("change", function () {
+        state.pg.prefs.think = !!thinkCb.checked;
+        if (levelSel) levelSel.disabled = !thinkCb.checked || state.pg.busy;
+        var lbl = $("#pgThinkLbl"); if (lbl) lbl.classList.toggle("on", !!thinkCb.checked);
+        pgSave();
+      });
+      if (levelSel) levelSel.addEventListener("change", function () { state.pg.prefs.level = levelSel.value; pgSave(); });
+      if (searchCb) searchCb.addEventListener("change", function () {
+        state.pg.prefs.search = !!searchCb.checked;
+        var lbl = $("#pgSearchLbl"); if (lbl) lbl.classList.toggle("on", !!searchCb.checked);
+        pgSave();
+      });
+      if (modelSel) modelSel.addEventListener("change", function () { sess.model = modelSel.value; pgSave(); });
+
+      // ----- 侧栏会话：新建 / 切换 / 删除 -----
+      var newBtn = $("#pgNew");
+      if (newBtn) newBtn.addEventListener("click", function () {
+        if (state.pg.busy) return;
+        var ns = { id: pgUid(), title: "新会话", createdAt: Date.now(), updatedAt: Date.now(), model: sess.model || "", messages: [] };
+        state.pg.sessions.unshift(ns);
+        state.pg.activeId = ns.id;
+        state.pg.attachments = [];
+        pgSave();
+        refreshPg();
+      });
+      var sessList = $("#pgSessList");
+      if (sessList) sessList.addEventListener("click", function (e) {
+        var del = e.target.closest ? e.target.closest("[data-del]") : null;
+        if (del) {
+          e.stopPropagation();
+          if (state.pg.busy) { toast("正在生成回答，请稍后再删除", "err"); return; }
+          var did = del.getAttribute("data-del");
+          var target = state.pg.sessions.find(function (x) { return x.id === did; });
+          if (!target) return;
+          if (target.messages.length && !window.confirm("删除会话「" + (target.title || "新会话") + "」？删除后无法恢复。")) return;
+          state.pg.sessions = state.pg.sessions.filter(function (x) { return x.id !== did; });
+          if (!state.pg.sessions.length) state.pg.sessions.push({ id: pgUid(), title: "新会话", createdAt: Date.now(), updatedAt: Date.now(), model: "", messages: [] });
+          if (state.pg.activeId === did) {
+            var rest = state.pg.sessions.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+            state.pg.activeId = rest[0].id;
+          }
+          state.pg.attachments = [];
+          pgSave();
+          refreshPg();
+          return;
+        }
+        var item = e.target.closest ? e.target.closest("[data-sid]") : null;
+        if (!item) return;
+        if (state.pg.busy) { toast("正在生成回答，请等待完成后再切换会话", "err"); return; }
+        var sid = item.getAttribute("data-sid");
+        if (sid === state.pg.activeId) return;
+        state.pg.activeId = sid;
+        state.pg.attachments = [];
+        pgSave();
+        refreshPg();
+      });
+
+      // ----- 发送 -----
+      function buildApiMessages(msgs) {
+        var out = [];
+        msgs.forEach(function (m) {
+          if (m.error) return;
+          if (m.role === "user") {
+            var extra = "";
+            (m.attachments || []).forEach(function (a) {
+              if (a.type === "file") extra += "\n\n【附件文件：" + a.name + "】\n" + a.text + (a.truncated ? "\n（内容过长，已截断）" : "") + "\n【附件结束】";
+            });
+            var fullText = ((m.content || "") + extra).trim();
+            var imgs = (m.attachments || []).filter(function (a) { return a.type === "image" && a.dataUrl; });
+            if (imgs.length) {
+              var parts = [{ type: "text", text: fullText || "请识别并描述图片内容。" }];
+              imgs.forEach(function (im) { parts.push({ type: "image_url", image_url: { url: im.dataUrl } }); });
+              out.push({ role: "user", content: parts });
+            } else if (fullText) {
+              out.push({ role: "user", content: fullText });
+            }
+          } else if (m.role === "assistant") {
+            if (m.content && !m.error) out.push({ role: "assistant", content: m.content });
+          }
+        });
+        return out;
+      }
+
       async function send() {
         if (state.pg.busy) return;
-        var text = ta.value.trim();
-        if (!text) return;
+        var text = ta ? ta.value.trim() : "";
+        var atts = state.pg.attachments.slice();
+        if (!text && !atts.length) { toast("请输入消息，或上传图片/文件", "err"); return; }
         if (!state.keys.length) { toast("请先到「API 令牌」页创建一个令牌", "err"); return; }
-        var model = $("#pgModel").value;
-        ta.value = "";
-        state.pg.messages.push({ role: "user", content: text });
-        state.pg.busy = true;
-        sendBtn.disabled = true; sendBtn.textContent = "思考中…";
-
-        function paint() {
-          box.innerHTML = state.pg.messages.map(function (m) {
-            return '<div class="msg ' + m.role + '"><div class="role">' + (m.role === "user" ? "我" : "AI") + '</div><div class="body">' + esc(m.content) + "</div></div>";
-          }).join("");
-          box.scrollTop = box.scrollHeight;
+        var model = (modelSel && modelSel.value) || sess.model || (state.models[0] && state.models[0].id);
+        if (!model) { toast("暂无可用模型", "err"); return; }
+        var thinkOn = !!state.pg.prefs.think;
+        var level = state.pg.prefs.level || "medium";
+        var searchOn = !!state.pg.prefs.search;
+        if (ta) ta.value = "";
+        state.pg.attachments = [];
+        renderAttachRow();
+        sess.model = model;
+        if (!sess.title || sess.title === "新会话") {
+          var t0 = text || (atts[0] && atts[0].type === "image" ? "[图片] " + atts[0].name : "[文件] " + ((atts[0] && atts[0].name) || ""));
+          sess.title = (t0 || "新会话").replace(/\s+/g, " ").slice(0, 22);
+          updateSidebarTitle();
         }
-        state.pg.messages.push({ role: "assistant", content: "" });
-        paint();
-        var aiEl = box.querySelector(".msg:last-child .body");
-
+        sess.messages.push({ role: "user", content: text, attachments: atts });
+        sess.updatedAt = Date.now();
+        sess.messages.push({ role: "assistant", content: "", reasoning: "", pending: true });
+        var aiMsg = sess.messages[sess.messages.length - 1];
+        state.pg.busy = true;
+        refreshPg();
+        var box2 = $("#pgMessages");
+        function updateAiNodes() {
+          if (!box2) return;
+          var el = box2.lastElementChild;
+          if (!el) return;
+          var ans = el.querySelector(".pg-answer");
+          if (ans) ans.textContent = aiMsg.content || "";
+          var tb = el.querySelector(".pg-think-body");
+          if (tb) tb.textContent = aiMsg.reasoning || "";
+          var tl = el.querySelector(".pg-think-len");
+          if (tl) tl.textContent = (aiMsg.reasoning || "").length;
+          box2.scrollTop = box2.scrollHeight;
+        }
+        function paint2() {
+          if (!box2) return;
+          box2.innerHTML = pgRenderMessages(sess);
+          box2.scrollTop = box2.scrollHeight;
+        }
         try {
           var key = state.keys[0].key;
+          var reqBody = { model: model, messages: buildApiMessages(sess.messages.slice(0, -1)), stream: true };
+          reqBody.reasoning_effort = thinkOn ? level : "none";
+          if (searchOn) reqBody.web_search = true;
           var res = await fetch("/v1/chat/completions", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-            body: JSON.stringify({ model: model, messages: state.pg.messages.slice(0, -1), stream: true })
+            body: JSON.stringify(reqBody)
           });
           if (!res.ok) {
             var j = null; try { j = await res.json(); } catch (e) {}
             var errMsg = (j && j.error && j.error.message) || ("请求失败（" + res.status + "）");
-            state.pg.messages[state.pg.messages.length - 1].content = "⚠️ " + errMsg;
-            paint();
-            toast(errMsg, "err");
+            aiMsg.content = "⚠️ " + errMsg; aiMsg.error = true; aiMsg.pending = false;
+            paint2(); toast(errMsg, "err");
           } else {
             var reader = res.body.getReader();
             var decoder = new TextDecoder();
-            var buf = "";
-            var acc = "";
+            var buf = "", acc = "", rea = "", thinkShown = false;
             while (true) {
               var r2 = await reader.read();
               if (r2.done) break;
@@ -1104,29 +1468,45 @@
                 try {
                   var jj = JSON.parse(ds);
                   var d = jj.choices && jj.choices[0] && jj.choices[0].delta;
-                  if (d && d.content) {
-                    acc += d.content;
-                    state.pg.messages[state.pg.messages.length - 1].content = acc;
-                    if (aiEl) { aiEl.textContent = acc; box.scrollTop = box.scrollHeight; }
+                  if (d) {
+                    var rc = d.reasoning_content != null ? d.reasoning_content : (d.reasoning != null ? d.reasoning : "");
+                    if (rc) {
+                      rea += rc; aiMsg.reasoning = rea;
+                      if (!thinkShown) { thinkShown = true; aiMsg.pending = false; paint2(); }
+                      updateAiNodes();
+                    }
+                    if (d.content) {
+                      if (!acc) aiMsg.pending = false;
+                      acc += d.content; aiMsg.content = acc;
+                      updateAiNodes();
+                    }
                   }
                 } catch (e) {}
               }
             }
-            if (!acc) { state.pg.messages[state.pg.messages.length - 1].content = "（模型没有返回内容）"; paint(); }
-            try { var me = await api("/me"); state.user = me.user; var bp = $(".balance-pill b"); if (bp) bp.textContent = fmtYuan(me.user.balance); } catch (e) {}
+            aiMsg.pending = false;
+            if (!acc && !rea) { aiMsg.content = "（模型没有返回内容）"; }
+            else if (!acc && rea) { aiMsg.content = "（模型只返回了思考过程，没有返回正文，请重试或调高最大输出）"; }
+            paint2();
           }
         } catch (e) {
-          state.pg.messages[state.pg.messages.length - 1].content = "⚠️ 网络错误：" + e.message;
-          paint();
-          toast("请求出错：" + e.message, "err");
+          aiMsg.content = "⚠️ 网络错误：" + e.message; aiMsg.error = true; aiMsg.pending = false;
+          paint2(); toast("请求出错：" + e.message, "err");
         }
+        aiMsg.pending = false;
+        sess.updatedAt = Date.now();
         state.pg.busy = false;
-        sendBtn.disabled = false; sendBtn.textContent = "发送";
-        if (ta) ta.focus();
+        pgSave();
+        try { var me = await api("/me"); state.user = me.user; var bp = $(".balance-pill b"); if (bp) bp.textContent = fmtYuan(me.user.balance); } catch (e) {}
+        var sb3 = $("#pgSend"); if (sb3) { sb3.disabled = false; sb3.textContent = "发送"; }
+        var ms3 = $("#pgModel"); if (ms3) ms3.disabled = false;
+        var lv3 = $("#pgLevel"); if (lv3) lv3.disabled = !state.pg.prefs.think;
+        var nb3 = $("#pgNew"); if (nb3) nb3.disabled = false;
+        var ta3 = $("#pgInput"); if (ta3) { try { ta3.focus(); } catch (e) {} }
       }
       if (sendBtn) sendBtn.addEventListener("click", send);
       if (ta) ta.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
       });
     }
   }

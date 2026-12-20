@@ -624,7 +624,7 @@
 
         '<section class="tile tile-light" id="models">' +
           '<div class="container wide">' +
-            '<div class="tile-head"><h2 class="d-lg">模型与价格。</h2><p class="lead sub">当前开放「' + esc(groupList().map(function (g) { return g.name; }).join(" / ")) + '」：特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按原本 token 价，每次立减 ¥0.01；国外模型（GPT / Claude / Grok / Gemini）按量计费。新用户送 5 次免费调用。</p></div>' +
+            '<div class="tile-head"><h2 class="d-lg">模型与价格。</h2><p class="lead sub">当前开放「' + esc(groupList().map(function (g) { return g.name; }).join(" / ")) + '」：特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按原本 token 价，每次立减 ¥0.01；国外模型（GPT / Claude / Grok / Gemini）按量计费。新用户送 1 次免费调用。</p></div>' +
             '<div class="table-card"><div class="table-scroll"><table class="data">' +
               "<thead><tr><th>模型</th><th>厂商</th><th>上下文</th><th>输入价格</th><th>输出价格</th><th>说明</th></tr></thead>" +
               "<tbody>" + rows + "</tbody></table></div></div>" +
@@ -647,7 +647,7 @@
           '<div class="container wide">' +
             '<div class="tile-head"><h2 class="d-lg">三步接入。</h2><p class="lead sub">从注册到第一次调用，用不了 3 分钟。</p></div>' +
             '<div class="steps">' +
-              '<div class="step"><div class="num">1</div><h3>注册账号</h3><p>用户名密码直接注册，新用户送 5 次免费调用，每日签到领 ¥0.20 余额。</p></div>' +
+              '<div class="step"><div class="num">1</div><h3>注册账号</h3><p>用户名密码直接注册，新用户送 1 次免费调用，每日签到领 ¥0.20 余额。</p></div>' +
               '<div class="step"><div class="num">2</div><h3>创建令牌</h3><p>在控制台「API 令牌」里新建一个 sk- 开头的密钥。</p></div>' +
               '<div class="step"><div class="num">3</div><h3>接入调用</h3><p>把 Base URL 改成 ' + BASE_URL + "，就能开始调用。</p></div>" +
             "</div>" +
@@ -670,10 +670,10 @@
               '<div class="status-cell"><div class="sc-label">计费方式</div><div class="sc-value">按次 + 按 token 计费</div><div class="sc-hint">特价按次 · 云枢AI 每次立减 ¥0.01 · 国外模型按量</div></div>' +
             "</div>" +
             '<div class="promo-box">' +
-              "<div><h3>把 XM API 推荐给朋友</h3><p>新用户送 5 次免费调用，每日签到领 ¥0.2 余额，一个 API Key 畅连 " + state.models.length + " 个主流大模型。把链接分享给同学、同事或群聊，一起把 API 账单打下来。</p></div>" +
+              "<div><h3>把 XM API 推荐给朋友</h3><p>新用户送 1 次免费调用，每日签到领 ¥0.2 余额，一个 API Key 畅连 " + state.models.length + " 个主流大模型。把链接分享给同学、同事或群聊，一起把 API 账单打下来。</p></div>" +
               '<div class="promo-actions">' +
                 '<a class="btn-pill" href="#/register">免费注册领额度</a>' +
-                '<button type="button" class="btn-pill btn-outline" data-copy="' + encodeURIComponent("XM API 中转站｜OpenAI 兼容 AI 接口，新用户送 5 次免费调用，每日签到领 ¥0.2：" + location.origin) + '">复制推广文案</button>' +
+                '<button type="button" class="btn-pill btn-outline" data-copy="' + encodeURIComponent("XM API 中转站｜OpenAI 兼容 AI 接口，新用户送 1 次免费调用，每日签到领 ¥0.2：" + location.origin) + '">复制推广文案</button>' +
               "</div>" +
             "</div>" +
           "</div>" +
@@ -685,9 +685,9 @@
             '<div class="faq">' +
               "<details open><summary>怎么使用这个中转站？</summary><p>注册并登录后，在控制台创建一个 API 令牌，然后把你程序里的 Base URL 改成 " + esc(BASE_URL) + "，把 API Key 换成该令牌即可。支持所有 OpenAI 兼容的客户端和 SDK。</p></details>" +
               "<details><summary>支持哪些模型？</summary><p>当前开放「" + groupList().map(function (g) { return g.name; }).join("、") + "」，共 " + state.models.length + " 个模型：" + groupList().map(function (g) { return g.name + " " + state.models.filter(function (m) { return (m.group || groupList()[0].id) === g.id; }).length + " 个"; }).join("、") + "，详见上方「模型与价格」表格。每个模型都兼容 OpenAI 的 chat/completions 接口。</p></details>" +
-              "<details><summary>三种分组怎么计费？</summary><p>「特价分组」（BazaarLink）：按次计费，千问 ¥0.09/次、DeepSeek ¥0.01/次、其他模型 ¥0.03/次。「云枢AI 分组」：按原本 token 价计费，每次调用再立减 ¥0.01（最低 0 元）。「国外模型」（GPTX）：GPT / Claude / Grok / Gemini 按 token 用量计费。新用户注册送 5 次免费调用（不扣余额），每日签到领 ¥0.2 余额。</p></details>" +
+              "<details><summary>三种分组怎么计费？</summary><p>「特价分组」（BazaarLink）：按次计费，千问 ¥0.09/次、DeepSeek ¥0.01/次、其他模型 ¥0.03/次。「云枢AI 分组」：按原本 token 价计费，每次调用再立减 ¥0.01（最低 0 元）。「国外模型」（GPTX）：GPT / Claude / Grok / Gemini 按 token 用量计费。新用户注册送 1 次免费调用（不扣余额），每日签到领 ¥0.2 余额。</p></details>" +
               "<details><summary>如何计费？</summary><p>「特价分组」按次计费：每完成一次对话扣对应模型的单次价格（千问 ¥0.09、DeepSeek ¥0.01、其他 ¥0.03）。「云枢AI 分组」按实际使用的 token 从余额扣除，每次调用立减 ¥0.01（最低 0 元）。「国外模型」按实际使用的 token 从余额扣除。每一笔扣费都会记录在「用量记录」里。</p></details>" +
-              "<details><summary>余额怎么获得？</summary><p>新用户注册即送 5 次免费调用；每日签到可领 ¥0.20 余额；余额不足时可在控制台「充值」页微信扫码充值。</p></details>" +
+              "<details><summary>余额怎么获得？</summary><p>新用户注册即送 1 次免费调用；每日签到可领 ¥0.20 余额；余额不足时可在控制台「充值」页微信扫码充值。</p></details>" +
               "<details><summary>怎么充值？</summary><p>登录后进入控制台「充值」页，微信扫一扫收款码付款，付款后备注用户名并联系站长 QQ 3367548353（或加入官方 QQ 群 1108112333），核对后充值到余额。</p></details>" +
               "<details><summary>有官方交流群吗？</summary><p>有，XM API 官方 QQ 群：<b>1108112333</b>，欢迎加入交流使用问题、反馈故障和建议。</p></details>" +
               "<details><summary>支持流式输出吗？</summary><p>支持。请求时带上 \"stream\": true，接口会以 SSE（data: ...）的形式逐段返回内容。</p></details>" +
@@ -724,7 +724,7 @@
 
   function renderRegister() {
     app.innerHTML = authShell(
-      '<div class="auth-head"><h1>创建账号</h1><p class="auth-sub">用户名 + 密码直接注册，新用户送 <b>5 次</b>免费调用，每日签到领 <b>¥0.20</b> 余额。</p></div>' +
+      '<div class="auth-head"><h1>创建账号</h1><p class="auth-sub">用户名 + 密码直接注册，新用户送 <b>1 次</b>免费调用，每日签到领 <b>¥0.20</b> 余额。</p></div>' +
       '<div class="auth-card">' +
         '<div class="form-error" id="formError"></div>' +
         '<form id="registerForm" novalidate>' +
@@ -756,7 +756,7 @@
         var r = await api("/auth/register", { method: "POST", body: { username: username, password: pwd } });
         state.user = r.user;
         state.keys = []; state.usage = null;
-        toast("注册成功，送你 5 次免费调用！", "ok");
+        toast("注册成功，送你 1 次免费调用！", "ok");
         location.hash = "#/dashboard";
       } catch (e) {
         showErr(e.message);
@@ -891,7 +891,7 @@
       '  -H "Content-Type: application/json" \\\n' +
       '  -d \'{"model":"qwen/qwen3.7-flash:free","messages":[{"role":"user","content":"你好"}]}\'';
     var freeLeft = u.freeLeft == null ? 0 : u.freeLeft;
-    var freeTotal = u.freeTotal == null ? 5 : u.freeTotal;
+    var freeTotal = u.freeTotal == null ? 1 : u.freeTotal;
     var checked = !!u.checkedToday;
     return '<div class="stats">' +
         '<div class="stat"><div class="stat-label">账户余额</div><div class="stat-value accent">' + fmtYuan(u.balance) + '</div><div class="stat-hint">每日签到 +¥0.2 · <a class="link-blue" href="#/dashboard/recharge">去充值</a></div></div>' +
@@ -945,7 +945,7 @@
             '<div class="info-row"><span>站长 QQ</span><b>3367548353</b></div>' +
             '<div class="info-row"><span>官方 QQ 群</span><b>1108112333</b></div>' +
           "</div>" +
-          '<p class="muted" style="margin-top:14px;font-size:13px">余额按量扣费；新用户有 5 次免费调用，每天签到还送 ¥0.20（在「概览」里签到）。</p>' +
+          '<p class="muted" style="margin-top:14px;font-size:13px">余额按量扣费；新用户有 1 次免费调用，每天签到还送 ¥0.20（在「概览」里签到）。</p>' +
         "</div>" +
       "</div></div>";
   }
@@ -1009,7 +1009,7 @@
     var gInfo = groupList().map(function (g) {
       return '<div class="info-row"><span>' + esc(g.name) + '</span><b style="font-weight:600;text-align:right">' + esc(g.desc || "") + "</b></div>";
     }).join("");
-    return '<div class="card"><h3>模型价格表</h3><p class="muted" style="margin-bottom:12px">特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按量计费（每次立减 ¥0.01）；国外模型分组按量计费（GPT / Claude / Grok / Gemini，单位：人民币 / 每百万 tokens）。新用户前 5 次免费。</p>' +
+    return '<div class="card"><h3>模型价格表</h3><p class="muted" style="margin-bottom:12px">特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按量计费（每次立减 ¥0.01）；国外模型分组按量计费（GPT / Claude / Grok / Gemini，单位：人民币 / 每百万 tokens）。新用户前 1 次免费。</p>' +
       '<div class="info-list" style="margin-bottom:14px">' + gInfo + "</div>" +
       '<div class="table-scroll"><table class="data"><thead><tr><th>模型</th><th>厂商</th><th>上下文</th><th>输入价格</th><th>输出价格</th><th>说明</th></tr></thead><tbody>' + rows + "</tbody></table></div></div>";
   }
@@ -1195,7 +1195,7 @@
           '<textarea class="pg-textarea" id="pgInput" placeholder="输入消息，Enter 发送，Shift+Enter 换行；可粘贴或点 📎 上传图片/文件"></textarea>' +
           '<button class="btn-pill" id="pgSend"' + (busy ? " disabled" : "") + ">" + (busy ? "生成中…" : "发送") + "</button>" +
         "</div>" +
-        '<div class="pg-note">支持：📎 图片（可直接识别图片内容）+ 文本/代码文件 · 多个会话互不影响（保存在当前浏览器）· 「深度思考」开启后可在回答上方查看 🧠 思考链 · 「联网搜索」会实时检索网页资料再回答。特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按量计费，每次立减 ¥0.01；国外模型分组按量计费（GPT / Claude / Grok / Gemini）。新用户前 5 次免费。</div>' +
+        '<div class="pg-note">支持：📎 图片（可直接识别图片内容）+ 文本/代码文件 · 多个会话互不影响（保存在当前浏览器）· 「深度思考」开启后可在回答上方查看 🧠 思考链 · 「联网搜索」会实时检索网页资料再回答。特价分组按次计费（千问 ¥0.09/次、DeepSeek ¥0.01/次、其他 ¥0.03/次）；云枢AI 分组按量计费，每次立减 ¥0.01；国外模型分组按量计费（GPT / Claude / Grok / Gemini）。新用户前 1 次免费。</div>' +
       "</div></div></div>";
   }
 

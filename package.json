@@ -1,0 +1,9 @@
+{
+  "name": "xm-api-relay",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^3.0.0",
+    "nodemailer": "^7.0.0"
+  }
+}

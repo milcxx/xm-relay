@@ -11,5 +11,6 @@ export default nodeHandler(async (req) => {
   if (to !== "/models" && to !== "/chat/completions") to = "/chat/completions";
   let g = u.searchParams.get("g") || GROUPS[0].id;
   if (!GROUPS.some((x) => x.id === g)) g = GROUPS[0].id;
-  return handleProxy(req, to, g);
+  const m = u.searchParams.get("m") || "";
+  return handleProxy(req, to, g, m);
 });

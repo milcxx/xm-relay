@@ -1,0 +1,21 @@
+name: check-guowai
+on:
+  push:
+    paths:
+      - ".github/workflows/check-guowai.yml"
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify 国外模型 group is live (static, no model inference calls)
+        run: |
+          set -uo pipefail
+          BASE=https://xm-relay.vercel.app
+          curl -sS -m 30 "$BASE/api/models" -o /tmp/models.json
+          python3 -c 'import sys,json; d=json.load(open("/tmp/models.json")); gs=[g["id"] for g in d["groups"]]; ms=[m for m in d["models"] if m.get("group")=="guowai"]; print("groups",gs,"guowai",len(ms)); ids=[m["id"] for m in ms]; assert gs==["free","yunshu","guowai"], gs; assert len(ms)==26, len(ms); assert "gpt-6.3-astra" in ids and "claude-opus-5-5" in ids and "grok-4.6" in ids and "gemini-4-hydrogen" in ids; print("GUOWAI_GROUP_OK")'
+          curl -sS -m 30 "$BASE/" -o /tmp/home.html
+          for kw in "国外模型" "GPT / Claude / Grok / Gemini" "特价分组" "云枢AI 分组"; do grep -q "$kw" /tmp/home.html && echo "found: $kw" || { echo "MISSING: $kw"; exit 1; }; done
+          if grep -q "授权反代" /tmp/home.html; then echo "FORBIDDEN WORDING"; exit 1; fi
+          echo "HOME_OK"

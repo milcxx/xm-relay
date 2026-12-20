@@ -612,7 +612,7 @@
             '<div class="ad-card">' +
               '<div class="ad-top"><span class="ad-badge">广告 · 上游合作推荐</span><span class="ad-note">XM API 上游源站之一 · 官方直连</span></div>' +
               '<h2 class="d-lg">云枢AI · 一站式大模型 API。</h2>' +
-              '<p class="ad-lead">云枢AI 是 XM API 的上游源站之一（已获授权反代）。New API 架构，官方直连不绕路；一个地址接入 DeepSeek、GLM、Kimi、MiniMax、腾讯混元、Step 等主流大模型，长期稳定运行，也欢迎直接访问源站使用。</p>' +
+              '<p class="ad-lead">云枢AI 是 XM API 的上游源站之一。New API 架构，官方直连不绕路；一个地址接入 DeepSeek、GLM、Kimi、MiniMax、腾讯混元、Step 等主流大模型，长期稳定运行，也欢迎直接访问源站使用。</p>' +
               '<div class="ad-url"><code>' + UPSTREAM_URL + '</code>' + copyBtn(UPSTREAM_URL, "复制地址") + '</div>' +
               '<div class="cta-row" style="justify-content:flex-start">' +
                 '<a class="btn-pill" href="' + UPSTREAM_HOME + '" target="_blank" rel="sponsored noopener">访问云枢AI 源站</a>' +
@@ -688,7 +688,8 @@
               "<details><summary>两种分组怎么计费？</summary><p>「特价分组」（BazaarLink）：按次计费，千问 ¥0.09/次、DeepSeek ¥0.01/次、其他模型 ¥0.03/次，每次对话从余额扣一次。「云枢AI 分组」：按原本 token 价计费（输入 tokens × 输入单价 + 输出 tokens × 输出单价），每次调用再立减 ¥0.01（最低 0 元）。新用户注册送 5 次免费调用（不扣余额），每日签到领 ¥0.2 余额。</p></details>" +
               "<details><summary>如何计费？</summary><p>「特价分组」按次计费：每完成一次对话扣对应模型的单次价格（千问 ¥0.09、DeepSeek ¥0.01、其他 ¥0.03）。「云枢AI 分组」按实际使用的 token 从余额扣除，每次调用立减 ¥0.01（最低 0 元）。每一笔扣费都会记录在「用量记录」里。</p></details>" +
               "<details><summary>余额怎么获得？</summary><p>新用户注册即送 5 次免费调用；每日签到可领 ¥0.20 余额；余额不足时可在控制台「充值」页微信扫码充值。</p></details>" +
-              "<details><summary>怎么充值？</summary><p>登录后进入控制台「充值」页，微信扫一扫收款码付款，付款后备注用户名并联系站长 QQ 3367548353，核对后充值到余额。</p></details>" +
+              "<details><summary>怎么充值？</summary><p>登录后进入控制台「充值」页，微信扫一扫收款码付款，付款后备注用户名并联系站长 QQ 3367548353（或加入官方 QQ 群 1108112333），核对后充值到余额。</p></details>" +
+              "<details><summary>有官方交流群吗？</summary><p>有，XM API 官方 QQ 群：<b>1108112333</b>，欢迎加入交流使用问题、反馈故障和建议。</p></details>" +
               "<details><summary>支持流式输出吗？</summary><p>支持。请求时带上 \"stream\": true，接口会以 SSE（data: ...）的形式逐段返回内容。</p></details>" +
             "</div>" +
           "</div>" +
@@ -701,7 +702,7 @@
           '<div><h4>开始使用</h4><ul><li><a href="#/register">免费注册</a></li><li><a href="#/login">登录</a></li><li><a href="#/dashboard">控制台</a></li></ul></div>' +
           '<div><h4>开发者</h4><ul><li><a href="#/dashboard/docs">接入文档</a></li><li><a href="#/dashboard/models">模型列表</a></li><li><a href="#/dashboard/playground">在线试用</a></li></ul></div>' +
         "</div>" +
-        '<div class="foot-legal"><span>© 2026 XM API 中转站 · 一个 API Key，畅连主流大模型</span><span>' + esc(location.host) + "</span></div>" +
+        '<div class="foot-legal"><span>© 2026 XM API 中转站 · 一个 API Key，畅连主流大模型</span><span>官方 QQ 群：1108112333</span><span>' + esc(location.host) + "</span></div>" +
       "</div></footer>";
 
     $$("[data-scroll]").forEach(function (el) {
@@ -718,7 +719,7 @@
         '<div class="gnav-cta"><a class="gnav-link" href="#/">首页</a><a class="gnav-link" href="#/login">登录</a></div>' +
       "</div></header>" +
       '<main class="auth-main">' + inner + "</main>" +
-      '<footer class="footer"><div class="container wide"><div class="foot-legal" style="border-top:none;margin-top:0;padding-top:0"><span>© 2026 XM API 中转站 · 一个 API Key，畅连主流大模型</span><span>' + esc(location.host) + "</span></div></div></footer>";
+      '<footer class="footer"><div class="container wide"><div class="foot-legal" style="border-top:none;margin-top:0;padding-top:0"><span>© 2026 XM API 中转站 · 一个 API Key，畅连主流大模型</span><span>官方 QQ 群：1108112333</span><span>' + esc(location.host) + "</span></div></div></footer>";
   }
 
   function renderRegister() {
@@ -935,13 +936,14 @@
           '<ol class="recharge-steps">' +
             "<li>打开微信「扫一扫」扫描二维码，向「好燃(**新)」付款；</li>" +
             "<li>付款时在备注里写上你的用户名：<b>" + esc(u.username || "") + "</b>；</li>" +
-            "<li>付款后把支付截图（或支付单号）发给站长 QQ：<b>3367548353</b>；</li>" +
+            "<li>付款后把支付截图（或支付单号）发给站长 QQ：<b>3367548353</b>，或加入官方 QQ 群：<b>1108112333</b> 联系站长；</li>" +
             "<li>站长核对后把金额充进你的账户余额，刷新页面即可看到。</li>" +
           "</ol>" +
           '<div class="info-list">' +
             '<div class="info-row"><span>当前余额</span><b>' + fmtYuan(u.balance) + "</b></div>" +
             '<div class="info-row"><span>充值方式</span><b>微信支付（扫码）</b></div>' +
             '<div class="info-row"><span>站长 QQ</span><b>3367548353</b></div>' +
+            '<div class="info-row"><span>官方 QQ 群</span><b>1108112333</b></div>' +
           "</div>" +
           '<p class="muted" style="margin-top:14px;font-size:13px">余额按量扣费；新用户有 5 次免费调用，每天签到还送 ¥0.20（在「概览」里签到）。</p>' +
         "</div>" +

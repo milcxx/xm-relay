@@ -1,4 +1,4 @@
-# e2e v5
+# e2e v6
 # e2e v4
 # e2e v3
 name: e2e-relay
@@ -54,3 +54,12 @@ jobs:
           curl -sS -m 30 -o /dev/null -w "http=%{http_code} type=%{content_type} bytes=%{size_download}\n" "$BASE/wechat-pay.webp"
           echo "===== 15) 首页包含新文案"
           curl -sS -m 30 "$BASE/" | grep -o "每日签到" | head -1
+          echo "===== 16) 深度思考 high：应返回 reasoning_content"
+          curl -sS -m 120 -o /tmp/think.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","reasoning_effort":"high","messages":[{"role":"user","content":"用一句话解释为什么天空是蓝色的"}]}'
+          jq -r '"reasoning_len=" + ((.choices[0].message.reasoning_content // "") | length | tostring) + " | content=" + (((.choices[0].message.content // "")[0:80]) | gsub("\n"; " "))' /tmp/think.json 2>&1 || head -c 200 /tmp/think.json
+          echo "===== 17) 关闭思考 reasoning_effort=none：应无 reasoning_content"
+          curl -sS -m 120 -o /tmp/nothink.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","reasoning_effort":"none","messages":[{"role":"user","content":"只回复数字：3+5=?"}]}'
+          jq -r '"reasoning_len=" + ((.choices[0].message.reasoning_content // "") | length | tostring) + " | content=" + (((.choices[0].message.content // "")[0:80]) | gsub("\n"; " "))' /tmp/nothink.json 2>&1 || head -c 200 /tmp/nothink.json
+          echo "===== 18) 联网搜索 web_search=true：应 http200 且回答带引用"
+          curl -sS -m 150 -o /tmp/ws.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"Deepseek-V4-Flash","web_search":true,"reasoning_effort":"low","messages":[{"role":"user","content":"北京是哪个国家的首都？简要回答并给出来源"}]}'
+          jq -r 'if .error then "ERROR: " + (.error | tostring) else ((.choices[0].message.content // "") as $c | "content_len=" + ($c | length | tostring) + " | has_citation=" + (($c | test("\\[[0-9]+\\]")) | tostring) + " | " + (($c[0:400]) | gsub("\n"; " "))) end' /tmp/ws.json 2>&1 || head -c 200 /tmp/ws.json

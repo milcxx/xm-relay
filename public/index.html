@@ -614,7 +614,8 @@
         var r = await api("/auth/send-code", { method: "POST", body: { email: email } });
         toast(r.message || "验证码已发送，请查收邮箱", "ok");
         startCountdown();
-        if (r.debug) toast("调试模式：验证码已写入服务端日志", "ok");
+        if (r.devCode) { $("#regCode").value = r.devCode; toast("临时模式：验证码已自动填入", "ok"); }
+        else if (r.debug) toast("调试模式：验证码已写入服务端日志", "ok");
       } catch (e) {
         showErr(e.message);
         sendBtn.disabled = false;

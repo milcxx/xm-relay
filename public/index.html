@@ -344,6 +344,14 @@
     .hero-title { font-size: 28px; }
     .cta-row .btn-pill { width: 100%; }
   }
+
+  /* ============ 签到 / 充值 ============ */
+  .qr-wrap { display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap; }
+  .qr-card { background: #07c160; border-radius: 18px; padding: 12px; box-shadow: 0 6px 24px rgba(7,193,96,.22); }
+  .qr-card img { display: block; width: 280px; max-width: 100%; height: auto; border-radius: 12px; }
+  .recharge-steps { margin: 0 0 4px; padding-left: 20px; font-size: 14px; letter-spacing: -0.224px; color: var(--ink-80); line-height: 1.9; }
+  .recharge-steps b { color: var(--ink); }
+  .badge-free { display: inline-block; padding: 2px 9px; border-radius: 9999px; background: rgba(52,199,89,.14); color: #1a8f3c; font-size: 12px; font-weight: 600; letter-spacing: -0.12px; }
 </style>
 </head>
 <body>
@@ -372,6 +380,7 @@
     keys: { title: "API 令牌", sub: "管理你的调用密钥" },
     usage: { title: "用量记录", sub: "最近的调用与扣费明细" },
     models: { title: "模型价格", sub: "可用模型与按量计费标准" },
+    recharge: { title: "充值", sub: "微信扫码充值余额" },
     docs: { title: "接入文档", sub: "几分钟完成接入" },
     playground: { title: "在线试用", sub: "在浏览器里直接体验模型" }
   };
@@ -509,7 +518,7 @@
               "<li><b>" + state.models.length + "+</b>可用模型</li>" +
               "<li><b>OpenAI</b>完全兼容</li>" +
               "<li><b>SSE</b>流式输出</li>" +
-              "<li><b>¥1</b>注册即送</li>" +
+              "<li><b>5 次</b>新用户免费调用</li>" +
             "</ul>" +
           "</div>" +
         "</section>" +
@@ -565,7 +574,7 @@
           '<div class="container wide">' +
             '<div class="tile-head"><h2 class="d-lg">三步接入。</h2><p class="lead sub">从注册到第一次调用，用不了 3 分钟。</p></div>' +
             '<div class="steps">' +
-              '<div class="step"><div class="num">1</div><h3>注册账号</h3><p>邮箱验证码注册，立即获得 ¥1.00 体验额度。</p></div>' +
+              '<div class="step"><div class="num">1</div><h3>注册账号</h3><p>用户名密码直接注册，新用户送 5 次免费调用，每日签到领 ¥0.20 余额。</p></div>' +
               '<div class="step"><div class="num">2</div><h3>创建令牌</h3><p>在控制台「API 令牌」里新建一个 sk- 开头的密钥。</p></div>' +
               '<div class="step"><div class="num">3</div><h3>接入调用</h3><p>把 Base URL 改成 ' + BASE_URL + "，就能开始调用。</p></div>" +
             "</div>" +
@@ -588,10 +597,10 @@
               '<div class="status-cell"><div class="sc-label">计费方式</div><div class="sc-value">按 token 透明计费</div><div class="sc-hint">用多少扣多少，每笔用量与扣费可查</div></div>' +
             "</div>" +
             '<div class="promo-box">' +
-              "<div><h3>把 XM API 推荐给朋友</h3><p>注册即送 ¥1.00 体验额度，一个 API Key 畅连 " + state.models.length + " 个主流大模型。把链接分享给同学、同事或群聊，一起把 API 账单打下来。</p></div>" +
+              "<div><h3>把 XM API 推荐给朋友</h3><p>新用户送 5 次免费调用，每日签到领 ¥0.2 余额，一个 API Key 畅连 " + state.models.length + " 个主流大模型。把链接分享给同学、同事或群聊，一起把 API 账单打下来。</p></div>" +
               '<div class="promo-actions">' +
                 '<a class="btn-pill" href="#/register">免费注册领额度</a>' +
-                '<button type="button" class="btn-pill btn-outline" data-copy="' + encodeURIComponent("XM API 中转站｜OpenAI 兼容 AI 接口，注册送 ¥1 体验额度：" + location.origin) + '">复制推广文案</button>' +
+                '<button type="button" class="btn-pill btn-outline" data-copy="' + encodeURIComponent("XM API 中转站｜OpenAI 兼容 AI 接口，新用户送 5 次免费调用，每日签到领 ¥0.2：" + location.origin) + '">复制推广文案</button>' +
               "</div>" +
             "</div>" +
           "</div>" +
@@ -604,7 +613,8 @@
               "<details open><summary>怎么使用这个中转站？</summary><p>注册并登录后，在控制台创建一个 API 令牌，然后把你程序里的 Base URL 改成 " + esc(BASE_URL) + "，把 API Key 换成该令牌即可。支持所有 OpenAI 兼容的客户端和 SDK。</p></details>" +
               "<details><summary>支持哪些模型？</summary><p>当前可用模型和价格见上方「模型与价格」表格。每个模型都兼容 OpenAI 的 chat/completions 接口。</p></details>" +
               "<details><summary>如何计费？</summary><p>按实际使用的 token 数量从账户余额中扣除：费用 = 输入 tokens × 输入单价 + 输出 tokens × 输出单价。每一笔扣费都会记录在「用量记录」里。</p></details>" +
-              "<details><summary>余额怎么获得？</summary><p>新用户注册即送 ¥1.00 体验额度，可以直接用来调用模型。</p></details>" +
+              "<details><summary>余额怎么获得？</summary><p>新用户注册即送 5 次免费调用；每日签到可领 ¥0.20 余额；余额不足时可在控制台「充值」页微信扫码充值。</p></details>" +
+              "<details><summary>怎么充值？</summary><p>登录后进入控制台「充值」页，微信扫一扫收款码付款，付款后备注用户名并联系站长 QQ 3367548353，核对后充值到余额。</p></details>" +
               "<details><summary>支持流式输出吗？</summary><p>支持。请求时带上 \"stream\": true，接口会以 SSE（data: ...）的形式逐段返回内容。</p></details>" +
             "</div>" +
           "</div>" +
@@ -639,15 +649,10 @@
 
   function renderRegister() {
     app.innerHTML = authShell(
-      '<div class="auth-head"><h1>创建账号</h1><p class="auth-sub">注册即可获得 <b>¥1.00</b> 体验额度，立即接入主流大模型。</p></div>' +
+      '<div class="auth-head"><h1>创建账号</h1><p class="auth-sub">用户名 + 密码直接注册，新用户送 <b>5 次</b>免费调用，每日签到领 <b>¥0.20</b> 余额。</p></div>' +
       '<div class="auth-card">' +
         '<div class="form-error" id="formError"></div>' +
         '<form id="registerForm" novalidate>' +
-          '<div class="field"><label for="regEmail">邮箱</label><input class="input" id="regEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>' +
-          '<div class="field"><label for="regCode">邮箱验证码</label><div class="code-row">' +
-            '<input class="input" id="regCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code">' +
-            '<button type="button" class="btn-pearl" id="sendCodeBtn">发送验证码</button>' +
-          "</div></div>" +
           '<div class="field"><label for="regUsername">用户名</label><input class="input" id="regUsername" placeholder="2～20 位，支持中文 / 字母 / 数字" autocomplete="username"></div>' +
           '<div class="field"><label for="regPassword">密码</label><input class="input" id="regPassword" type="password" placeholder="至少 6 位" autocomplete="new-password"></div>' +
           '<div class="field"><label for="regPassword2">确认密码</label><input class="input" id="regPassword2" type="password" placeholder="再输入一次密码" autocomplete="new-password"></div>' +
@@ -661,64 +666,22 @@
     function showErr(msg) { errBox.textContent = msg; errBox.classList.add("show"); }
     function clearErr() { errBox.classList.remove("show"); }
 
-    var countdown = 0, timer = null;
-    var sendBtn = $("#sendCodeBtn");
-
-    function startCountdown() {
-      countdown = 60;
-      sendBtn.disabled = true;
-      sendBtn.textContent = countdown + "s 后重发";
-      timer = setInterval(function () {
-        countdown--;
-        if (countdown <= 0) {
-          clearInterval(timer); timer = null;
-          sendBtn.disabled = false;
-          sendBtn.textContent = "重新发送";
-        } else {
-          sendBtn.textContent = countdown + "s 后重发";
-        }
-      }, 1000);
-    }
-
-    sendBtn.addEventListener("click", async function () {
-      clearErr();
-      var email = $("#regEmail").value.trim();
-      if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) { showErr("请先输入正确的邮箱地址"); return; }
-      sendBtn.disabled = true;
-      sendBtn.textContent = "发送中…";
-      try {
-        var r = await api("/auth/send-code", { method: "POST", body: { email: email } });
-        toast(r.message || "验证码已发送，请查收邮箱", "ok");
-        startCountdown();
-        if (r.devCode) { $("#regCode").value = r.devCode; toast("临时模式：验证码已自动填入", "ok"); }
-        else if (r.debug) toast("调试模式：验证码已写入服务端日志", "ok");
-      } catch (e) {
-        showErr(e.message);
-        sendBtn.disabled = false;
-        sendBtn.textContent = "发送验证码";
-      }
-    });
-
     $("#registerForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
       clearErr();
-      var email = $("#regEmail").value.trim();
-      var code = $("#regCode").value.trim();
       var username = $("#regUsername").value.trim();
       var pwd = $("#regPassword").value;
       var pwd2 = $("#regPassword2").value;
-      if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) { showErr("请输入正确的邮箱地址"); return; }
-      if (!/^\d{6}$/.test(code)) { showErr("请输入 6 位数字验证码"); return; }
       if (!/^[a-zA-Z0-9_\u4e00-\u9fa5]{2,20}$/.test(username)) { showErr("用户名需为 2～20 位中文、字母、数字或下划线"); return; }
       if (pwd.length < 6) { showErr("密码至少 6 位"); return; }
       if (pwd !== pwd2) { showErr("两次输入的密码不一致"); return; }
       var btn = $("#regSubmit");
       btn.disabled = true; btn.textContent = "注册中…";
       try {
-        var r = await api("/auth/register", { method: "POST", body: { email: email, code: code, username: username, password: pwd } });
+        var r = await api("/auth/register", { method: "POST", body: { username: username, password: pwd } });
         state.user = r.user;
         state.keys = []; state.usage = null;
-        toast("注册成功，欢迎加入！", "ok");
+        toast("注册成功，送你 5 次免费调用！", "ok");
         location.hash = "#/dashboard";
       } catch (e) {
         showErr(e.message);
@@ -733,7 +696,7 @@
       '<div class="auth-card">' +
         '<div class="form-error" id="formError"></div>' +
         '<form id="loginForm" novalidate>' +
-          '<div class="field"><label for="loginId">邮箱或用户名</label><input class="input" id="loginId" placeholder="邮箱 / 用户名" autocomplete="username"></div>' +
+          '<div class="field"><label for="loginId">用户名</label><input class="input" id="loginId" placeholder="请输入用户名" autocomplete="username"></div>' +
           '<div class="field"><label for="loginPwd">密码</label><input class="input" id="loginPwd" type="password" placeholder="输入密码" autocomplete="current-password"></div>' +
           '<button class="btn-pill full" type="submit" id="loginSubmit" style="margin-top:8px">登 录</button>' +
         "</form>" +
@@ -792,6 +755,7 @@
       ["overview", "概览"],
       ["keys", "API 令牌"],
       ["usage", "用量记录"],
+      ["recharge", "充值"],
       ["models", "模型价格"],
       ["docs", "接入文档"],
       ["playground", "在线试用"]
@@ -815,7 +779,7 @@
       '<main class="dash-main"><div class="container wide">' +
         '<header class="page-head">' +
           '<div><h1 class="page-title">' + meta.title + '</h1><div class="page-sub">' + meta.sub + "</div></div>" +
-          '<div class="balance-pill"><span>余额</span><b>' + fmtYuan(u.balance) + '</b><a href="#/dashboard/usage">明细</a></div>' +
+          '<div class="balance-pill"><span>余额</span><b>' + fmtYuan(u.balance) + '</b><a href="#/dashboard/recharge">充值</a><a href="#/dashboard/usage">明细</a></div>' +
         "</header>" +
         '<div id="tabContent">' + (state.loading ? '<div class="loading-box">加载中…</div>' : tabContent(tab)) + "</div>" +
       "</div></main>";
@@ -835,6 +799,7 @@
     if (tab === "overview") return tabOverview();
     if (tab === "keys") return tabKeys();
     if (tab === "usage") return tabUsage();
+    if (tab === "recharge") return tabRecharge();
     if (tab === "models") return tabModels();
     if (tab === "docs") return tabDocs();
     if (tab === "playground") return tabPlayground();
@@ -848,12 +813,20 @@
       '  -H "Authorization: Bearer sk-你的令牌" \\\n' +
       '  -H "Content-Type: application/json" \\\n' +
       '  -d \'{"model":"Deepseek-V4-Flash","messages":[{"role":"user","content":"你好"}]}\'';
+    var freeLeft = u.freeLeft == null ? 0 : u.freeLeft;
+    var freeTotal = u.freeTotal == null ? 5 : u.freeTotal;
+    var checked = !!u.checkedToday;
     return '<div class="stats">' +
-        '<div class="stat"><div class="stat-label">账户余额</div><div class="stat-value accent">' + fmtYuan(u.balance) + '</div><div class="stat-hint">可用于调用所有模型</div></div>' +
-        '<div class="stat"><div class="stat-label">已用额度</div><div class="stat-value">' + fmtYuan(u.used || 0) + '</div><div class="stat-hint">累计消耗</div></div>' +
+        '<div class="stat"><div class="stat-label">账户余额</div><div class="stat-value accent">' + fmtYuan(u.balance) + '</div><div class="stat-hint">每日签到 +¥0.2 · <a class="link-blue" href="#/dashboard/recharge">去充值</a></div></div>' +
+        '<div class="stat"><div class="stat-label">免费调用剩余</div><div class="stat-value">' + freeLeft + ' 次</div><div class="stat-hint">新用户共送 ' + freeTotal + ' 次，不扣余额</div></div>' +
         '<div class="stat"><div class="stat-label">今日调用</div><div class="stat-value">' + (us.todayCalls || 0) + '</div><div class="stat-hint">次</div></div>' +
         '<div class="stat"><div class="stat-label">今日 Tokens</div><div class="stat-value">' + (us.todayTokens || 0) + '</div><div class="stat-hint">输入 + 输出</div></div>' +
       "</div>" +
+      '<div class="card"><div class="card-head" style="margin-bottom:0;align-items:center"><div><h3>每日签到</h3><p class="muted">每天签到一次，余额 +¥0.20；免费调用用完后，签到余额也能直接用来调用模型。</p></div>' +
+        (checked
+          ? '<button class="btn-pearl" disabled>今日已签到 ✓</button>'
+          : '<button class="btn-pill sm" id="checkinBtn">立即签到 +¥0.2</button>') +
+      "</div></div>" +
       '<div class="grid-2">' +
         '<div class="card"><h3>快速开始</h3><p class="muted">三步接入你的第一个 AI 请求</p>' +
           '<div class="info-list">' +
@@ -866,14 +839,37 @@
         '<div class="card"><h3>账号信息</h3><p class="muted">当前登录的账号</p>' +
           '<div class="info-list">' +
             '<div class="info-row"><span>用户名</span><b>' + esc(u.username) + "</b></div>" +
-            '<div class="info-row"><span>邮箱</span><b>' + esc(u.email) + "</b></div>" +
+            (u.email ? '<div class="info-row"><span>邮箱</span><b>' + esc(u.email) + "</b></div>" : "") +
             '<div class="info-row"><span>注册时间</span><b>' + fmtTime(u.createdAt) + "</b></div>" +
             '<div class="info-row"><span>API 令牌</span><b>' + (u.keyCount || 0) + " 个</b></div>" +
+            '<div class="info-row"><span>免费调用</span><b>已用 ' + (u.freeUsed || 0) + " 次 · 剩 " + freeLeft + " 次</b></div>" +
           "</div>" +
         "</div>" +
       "</div>" +
       '<div class="card"><div class="card-head"><div><h3>调用示例</h3><p class="muted">复制后把令牌换成你自己的即可</p></div>' + copyBtn(quickCurl) + "</div>" +
         '<pre class="code">' + esc(quickCurl) + "</pre></div>";
+  }
+
+  function tabRecharge() {
+    var u = state.user || {};
+    return '<div class="card"><div class="card-head" style="margin-bottom:12px"><div><h3>微信扫码充值</h3><p class="muted">打开微信「扫一扫」，扫描下方收款码付款</p></div></div>' +
+      '<div class="qr-wrap">' +
+        '<div class="qr-card"><img src="/wechat-pay.webp" alt="微信支付收款码 · 好燃(**新)"></div>' +
+        '<div style="flex:1;min-width:260px">' +
+          '<ol class="recharge-steps">' +
+            "<li>打开微信「扫一扫」扫描二维码，向「好燃(**新)」付款；</li>" +
+            "<li>付款时在备注里写上你的用户名：<b>" + esc(u.username || "") + "</b>；</li>" +
+            "<li>付款后把支付截图（或支付单号）发给站长 QQ：<b>3367548353</b>；</li>" +
+            "<li>站长核对后把金额充进你的账户余额，刷新页面即可看到。</li>" +
+          "</ol>" +
+          '<div class="info-list">' +
+            '<div class="info-row"><span>当前余额</span><b>' + fmtYuan(u.balance) + "</b></div>" +
+            '<div class="info-row"><span>充值方式</span><b>微信支付（扫码）</b></div>' +
+            '<div class="info-row"><span>站长 QQ</span><b>3367548353</b></div>' +
+          "</div>" +
+          '<p class="muted" style="margin-top:14px;font-size:13px">余额按量扣费；新用户有 5 次免费调用，每天签到还送 ¥0.20（在「概览」里签到）。</p>' +
+        "</div>" +
+      "</div></div>";
   }
 
   function maskKey(k) {
@@ -912,7 +908,7 @@
     var table = items.length
       ? '<div class="table-scroll"><table class="data"><thead><tr><th>时间</th><th>模型</th><th>令牌</th><th>输入 tokens</th><th>输出 tokens</th><th>消耗</th></tr></thead><tbody>' +
         items.map(function (it) {
-          return "<tr><td>" + fmtTime(it.ts) + "</td><td>" + esc(it.model) + "</td><td>" + esc(it.keyName || "—") + "</td><td>" + it.promptTokens + "</td><td>" + it.completionTokens + "</td><td>" + fmtYuan(it.cost) + "</td></tr>";
+          return "<tr><td>" + fmtTime(it.ts) + "</td><td>" + esc(it.model) + "</td><td>" + esc(it.keyName || "—") + "</td><td>" + it.promptTokens + "</td><td>" + it.completionTokens + "</td><td>" + (it.free ? '<span class="badge-free">免费</span>' : fmtYuan(it.cost)) + "</td></tr>";
         }).join("") + "</tbody></table></div>"
       : '<div class="empty-state">还没有调用记录，去「在线试用」发一条消息试试吧</div>';
     return '<div class="stats">' +
@@ -992,12 +988,28 @@
       '<div class="pg-top"><span class="muted">模型</span><select class="pg-select" id="pgModel">' + opts + '</select><span class="muted" style="margin-left:auto">使用当前令牌直接调用 /v1/chat/completions</span></div>' +
       '<div class="pg-msgs" id="pgMessages">' + (msgs || '<div class="empty-state">输入一条消息，开始体验模型</div>') + "</div>" +
       '<div class="pg-input-row"><textarea class="pg-textarea" id="pgInput" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea><button class="btn-pill" id="pgSend">发送</button></div>' +
-      '<div class="pg-note">试用会按「模型价格」扣除账户余额；历史消息会一并发送给模型。</div>' +
+      '<div class="pg-note">新用户前 5 次调用免费（不扣余额）；之后按「模型价格」从余额扣费。历史消息会一并发送给模型。</div>' +
       "</div>";
   }
 
   /* ---------- 控制台事件绑定 ---------- */
   function wireTab(tab) {
+    if (tab === "overview") {
+      var cb = $("#checkinBtn");
+      if (cb) cb.addEventListener("click", async function () {
+        cb.disabled = true; cb.textContent = "签到中…";
+        try {
+          var r = await api("/usage", { method: "POST" });
+          if (r.user) state.user = r.user;
+          toast("签到成功，余额 +¥0.2", "ok");
+          renderDashboard();
+        } catch (e) {
+          toast(e.message, "err");
+          cb.disabled = false; cb.textContent = "立即签到 +¥0.2";
+        }
+      });
+    }
+
     if (tab === "keys") {
       var nb = $("#newKeyBtn");
       if (nb) nb.addEventListener("click", function () {

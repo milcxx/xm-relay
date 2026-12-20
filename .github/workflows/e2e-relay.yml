@@ -40,9 +40,14 @@ jobs:
           echo "===== 8) /api/me：balance 0、freeUsed 0（免费模型不扣余额不占免费次数）"
           curl -sS -m 30 -b /tmp/cj.txt "$BASE/api/me" -o /tmp/me.json
           python3 -c 'import json;u=json.load(open("/tmp/me.json"))["user"];print({k:u.get(k) for k in ("balance","used","freeUsed","freeLeft")});assert u.get("balance")==0 and u.get("freeUsed")==0,"free model should not charge";print("ME_OK")'
-          echo "===== 9) 流式调用另一免费模型（deepseek）+ 思考链字段"
-          curl -sS -N -m 120 -o /tmp/s1.txt -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"deepseek/deepseek-flash-free:free","stream":true,"reasoning_effort":"high","messages":[{"role":"user","content":"用一句话解释为什么天空是蓝色的"}]}'
-          python3 -c 't=open("/tmp/s1.txt",encoding="utf-8",errors="ignore").read();print("len=",len(t),"data_chunks=",t.count("data:"),"done=",("[DONE]" in t),"reasoning=",("reasoning_content" in t));assert "data:" in t and "[DONE]" in t,"stream failed";print("STREAM_OK")'
+          echo "===== 9) 流式调用另一免费模型（deepseek）+ 思考链字段（最多重试 2 次）"
+          for i in 1 2; do
+            curl -sS -N -m 120 -o /tmp/s1.txt -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"deepseek/deepseek-flash-free:free","stream":true,"reasoning_effort":"medium","messages":[{"role":"user","content":"只回复:好"}]}'
+            if grep -q "data:" /tmp/s1.txt; then break; fi
+            echo "stream retry $i, body head:"; head -c 300 /tmp/s1.txt; echo
+            sleep 3
+          done
+          python3 -c 't=open("/tmp/s1.txt",encoding="utf-8",errors="ignore").read();print("len=",len(t),"data_chunks=",t.count("data:"),"done=",("[DONE]" in t),"reasoning=",("reasoning_content" in t));assert "data:" in t and "[DONE]" in t,"stream failed: "+t[:200];print("STREAM_OK")'
           echo "===== 10) 第三个免费模型（nemotron）非流式"
           curl -sS -m 120 -o /tmp/c3.json -w "http=%{http_code}\n" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"nvidia/nemotron-3.5-lightning-free:free","max_tokens":800,"messages":[{"role":"user","content":"1+1等于几？只回复数字"}]}'
           python3 -c 'import json;d=json.load(open("/tmp/c3.json"));assert "error" not in d, str(d);c=d["choices"][0]["message"].get("content") or "";print("content=",c[:80].replace("\n"," "));assert len(c.strip())>0,"empty content";print("NEMOTRON_OK")'

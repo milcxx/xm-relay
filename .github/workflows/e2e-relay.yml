@@ -70,7 +70,7 @@ jobs:
           curl -sS -m 30 -o /dev/null -w "http=%{http_code} type=%{content_type} bytes=%{size_download}\n" "$BASE/wechat-pay.webp"
           echo "===== 16) 首页包含免费分组 / BazaarLink 文案"
           curl -sS -m 30 "$BASE/" -o /tmp/home.html
-          for kw in "免费分组" "云枢AI 分组" "Deepseek-V4-Flash" "BazaarLink" "每日签到" "qwen/qwen3.7-flash:free"; do grep -q "$kw" /tmp/home.html && echo "found: $kw" || { echo "MISSING: $kw"; exit 1; }; done
+          for kw in "免费分组" "云枢AI 分组" "云枢AI + BazaarLink 双通道" "BazaarLink" "每日签到" "qwen/qwen3.7-flash:free"; do grep -q "$kw" /tmp/home.html && echo "found: $kw" || { echo "MISSING: $kw"; exit 1; }; done
           echo "===== 17) 联网搜索 web_search=true（最多重试 3 次）"
           for i in 1 2 3; do
             code=$(curl -sS -m 150 -o /tmp/ws.json -w "%{http_code}" -X POST "$BASE/v1/chat/completions" -H "Authorization: Bearer $K" -H 'content-type: application/json' -d '{"model":"qwen/qwen3.7-flash:free","web_search":true,"reasoning_effort":"low","messages":[{"role":"user","content":"北京是哪个国家的首都？简要回答并给出来源"}]}')

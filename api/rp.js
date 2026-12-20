@@ -1,4 +1,5 @@
 import { handleProxy } from "../lib/proxy.mjs";
+import { GROUPS } from "../lib/models.mjs";
 import { nodeHandler } from "../lib/adapter.mjs";
 
 export const config = { maxDuration: 60 };
@@ -8,5 +9,7 @@ export default nodeHandler(async (req) => {
   const u = new URL(req.url);
   let to = u.searchParams.get("to") || "";
   if (to !== "/models" && to !== "/chat/completions") to = "/chat/completions";
-  return handleProxy(req, to);
+  let g = u.searchParams.get("g") || GROUPS[0].id;
+  if (!GROUPS.some((x) => x.id === g)) g = GROUPS[0].id;
+  return handleProxy(req, to, g);
 });
